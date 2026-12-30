@@ -771,7 +771,7 @@ export function PurbaBharatiyaChart({
           aria-label={`${t.chartCenterTitle} — ${lagnaRashiName}`}
           style={{
             fontFamily:
-              "'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Plus Jakarta Sans', system-ui, sans-serif",
+              "'Google Sans', 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', system-ui, sans-serif",
           }}
           onClick={() => onSelectBody(null)}
         >
@@ -1072,8 +1072,8 @@ export function PurbaBharatiyaChart({
             fill="#0F172A"
             style={{
               fontFamily: useOdiaDigits
-                ? "'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', system-ui, sans-serif"
-                : "'IBM Plex Mono', 'Plus Jakarta Sans', system-ui, sans-serif",
+                ? "'Google Sans', 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', system-ui, sans-serif"
+                : "'Google Sans', 'IBM Plex Mono', system-ui, sans-serif",
             }}
           >
             {moonCenterText}

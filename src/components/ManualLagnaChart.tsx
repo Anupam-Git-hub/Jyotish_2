@@ -452,7 +452,7 @@ export function ManualLagnaChart({
                   className="lagna-chart-label"
                   style={{
                     fontFamily:
-                      "'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
+                      "'Google Sans', 'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
                   }}
                 >
                   {rashiText}
@@ -471,7 +471,7 @@ export function ManualLagnaChart({
                     className="lagna-chart-accent"
                     style={{
                       fontFamily:
-                        "'Noto Sans Oriya', 'Plus Jakarta Sans', system-ui, sans-serif",
+                        "'Google Sans', 'Noto Sans Oriya', system-ui, sans-serif",
                     }}
                   >
                     {d(houseNum)}
@@ -499,7 +499,7 @@ export function ManualLagnaChart({
                     className="lagna-chart-asc"
                     style={{
                       fontFamily:
-                        "'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
+                        "'Google Sans', 'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
                     }}
                   >
                     {lang === 'or' ? 'ଲଗ୍ନ' : 'ASC'}
@@ -524,7 +524,7 @@ export function ManualLagnaChart({
                       className="lagna-chart-planet"
                       style={{
                         fontFamily:
-                          "'Noto Sans Oriya', 'Plus Jakarta Sans', system-ui, sans-serif",
+                          "'Google Sans', 'Noto Sans Oriya', system-ui, sans-serif",
                       }}
                     >
                       {line}
@@ -572,9 +572,8 @@ export function ManualLagnaChart({
             fill="#000000"
             pointerEvents="none"
             style={{
-              fontFamily: useOdiaDigits
-                ? "'Noto Sans Oriya', 'Plus Jakarta Sans', system-ui, sans-serif"
-                : "'Plus Jakarta Sans', 'Noto Sans Oriya', system-ui, sans-serif",
+              fontFamily:
+                "'Google Sans', 'Noto Sans Oriya', system-ui, sans-serif",
             }}
           >
             {d(manualChart.centerText.trim())}

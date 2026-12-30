@@ -125,7 +125,7 @@ export function JatakaRashiChakra({
         fontWeight="700"
         dominantBaseline="middle"
         style={{
-          fontFamily: "'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
+          fontFamily: "'Google Sans', 'Noto Serif Oriya', 'Noto Sans Oriya', Georgia, serif",
         }}
       >
         {/* Top row */}

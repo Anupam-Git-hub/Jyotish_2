@@ -87,7 +87,7 @@ export function RashiChakraDiagram({
   ];
 
   const fontStack =
-    "'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Plus Jakarta Sans', system-ui, sans-serif";
+    "'Google Sans', 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', system-ui, sans-serif";
 
   return (
     <svg
