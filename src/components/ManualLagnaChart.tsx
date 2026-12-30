@@ -238,10 +238,10 @@ function getTokenLines(
   if (kind === 'rect') {
     if (isNarrowVertical) {
       if (tokens.length <= 2) {
-        return { lines: tokens, fontSize: 30, lineHeight: 38 };
+        return { lines: tokens, fontSize: 34, lineHeight: 42 };
       }
       if (tokens.length === 3) {
-        return { lines: tokens, fontSize: 27, lineHeight: 33 };
+        return { lines: tokens, fontSize: 30, lineHeight: 36 };
       }
       const lines: string[] = [];
       for (let i = 0; i < tokens.length; i += 2) {
@@ -249,20 +249,20 @@ function getTokenLines(
       }
       return {
         lines,
-        fontSize: lines.length <= 2 ? 25 : lines.length === 3 ? 23 : 20,
-        lineHeight: lines.length <= 2 ? 32 : lines.length === 3 ? 29 : 25,
+        fontSize: lines.length <= 2 ? 27 : lines.length === 3 ? 25 : 22,
+        lineHeight: lines.length <= 2 ? 34 : lines.length === 3 ? 31 : 27,
       };
     }
     // Wide rect (Karkata / Makara)
     if (tokens.length <= 3) {
-      return { lines: [tokens.join('  ')], fontSize: 29, lineHeight: 36 };
+      return { lines: [tokens.join('  ')], fontSize: 32, lineHeight: 39 };
     }
     if (tokens.length <= 6) {
       const mid = Math.ceil(tokens.length / 2);
       return {
         lines: [tokens.slice(0, mid).join('  '), tokens.slice(mid).join('  ')],
-        fontSize: 25,
-        lineHeight: 31,
+        fontSize: 28,
+        lineHeight: 34,
       };
     }
     const perRow = 3;
@@ -270,28 +270,28 @@ function getTokenLines(
     for (let i = 0; i < tokens.length; i += perRow) {
       lines.push(tokens.slice(i, i + perRow).join(' '));
     }
-    return { lines, fontSize: 22, lineHeight: 26 };
+    return { lines, fontSize: 24, lineHeight: 28 };
   }
 
   // Right-triangle safe packing from the right angle
   if (tokens.length === 1) {
-    return { lines: [tokens[0]], fontSize: 30, lineHeight: 36 };
+    return { lines: [tokens[0]], fontSize: 34, lineHeight: 40 };
   }
   if (tokens.length === 2) {
-    return { lines: [tokens.join('  ')], fontSize: 25.5, lineHeight: 32 };
+    return { lines: [tokens.join('  ')], fontSize: 28, lineHeight: 35 };
   }
   if (tokens.length === 3) {
     return {
       lines: [tokens.slice(0, 2).join(' '), tokens[2]],
-      fontSize: 23,
-      lineHeight: 29,
+      fontSize: 25,
+      lineHeight: 31,
     };
   }
   if (tokens.length === 4) {
     return {
       lines: [tokens.slice(0, 2).join(' '), tokens.slice(2, 4).join(' ')],
-      fontSize: 21.5,
-      lineHeight: 27,
+      fontSize: 23.5,
+      lineHeight: 29,
     };
   }
   const lines: string[] = [];
@@ -302,7 +302,7 @@ function getTokenLines(
     idx += take;
     take = Math.max(1, take - 1);
   }
-  return { lines, fontSize: 19, lineHeight: 24 };
+  return { lines, fontSize: 21, lineHeight: 26 };
 }
 
 function getManualTextAnchor(ch: ChamberGeometry): { x: number; y: number } {
@@ -446,7 +446,7 @@ export function ManualLagnaChart({
                   y={ch.labelY}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize={ch.kind === 'rect' ? 24 : 22}
+                  fontSize={ch.kind === 'rect' ? 27.5 : 24.5}
                   fontWeight="700"
                   fill="#991B1B"
                   className="lagna-chart-label"
@@ -465,7 +465,7 @@ export function ManualLagnaChart({
                     y={ch.houseY}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={ch.kind === 'rect' ? 19.5 : 18.5}
+                    fontSize={ch.kind === 'rect' ? 23 : 21}
                     fontWeight="700"
                     fill="#C2410C"
                     className="lagna-chart-accent"
@@ -488,11 +488,11 @@ export function ManualLagnaChart({
                     fontSize={
                       ch.kind === 'rect'
                         ? lang === 'or'
-                          ? 20.5
-                          : 17
+                          ? 23
+                          : 19
                         : lang === 'or'
-                          ? 19
-                          : 16
+                          ? 21
+                          : 17.5
                     }
                     fontWeight="700"
                     fill="#B91C1C"
@@ -566,7 +566,7 @@ export function ManualLagnaChart({
             y="300"
             textAnchor="middle"
             dominantBaseline="central"
-            fontSize={manualChart.centerText.trim().length >= 6 ? 34 : 44}
+            fontSize={manualChart.centerText.trim().length >= 6 ? 38 : 50}
             fontWeight="700"
             fontStyle={lang === 'en' ? 'italic' : 'normal'}
             fill="#000000"

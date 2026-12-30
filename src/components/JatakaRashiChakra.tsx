@@ -121,7 +121,7 @@ export function JatakaRashiChakra({
       <g
         className="jataka-lattice-label"
         fill="#991B1B"
-        fontSize={lang === 'or' ? 20 : 17}
+        fontSize={lang === 'or' ? 22 : 18.5}
         fontWeight="700"
         dominantBaseline="middle"
         style={{

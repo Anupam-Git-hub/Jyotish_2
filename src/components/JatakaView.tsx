@@ -92,7 +92,7 @@ interface FieldDef {
 const PERSONAL_FIELDS: ReadonlyArray<FieldDef> = [
   { name: 'jataka_nama', or: 'ଜାତକଙ୍କ ନାମ', en: 'Name' },
   { name: 'mata_nama', or: 'ମାତାଙ୍କ ନାମ', en: "Mother's Name" },
-  { name: 'pita_nama', or: "ପିତାଙ୍କ ନା'ମ", en: "Father's Name" },
+  { name: 'pita_nama', or: 'ପିତାଙ୍କ ନାମ', en: "Father's Name" },
   { name: 'janma_sthana', or: 'ଜନ୍ମ ସ୍ଥାନ', en: 'Birth Place' },
   { name: 'shakabda', or: 'ଶକାବ୍ଦ', en: 'Shaka Era' },
   { name: 'sana', or: 'ସନ', en: 'Year' },
@@ -136,7 +136,6 @@ const FOOTER_FIELDS: ReadonlyArray<FieldDef> = [
   { name: 'ghata_nakshatra', or: 'ଘାତ ନକ୍ଷତ୍ର', en: 'Ghata Nakshatra' },
   { name: 'ghata_tithi', or: 'ଘାତ ତିଥି', en: 'Ghata Tithi' },
   { name: 'shubha_graha', or: 'ଶୁଭ ଗ୍ରହ', en: 'Lucky Planet' },
-  { name: 'shubha_nakshatra', or: 'ଶୁଭ ନକ୍ଷତ୍ର', en: 'Lucky Nakshatra' },
   { name: 'shubha_bara', or: 'ଶୁଭ ବାର', en: 'Lucky Day' },
   { name: 'shubha_ranga', or: 'ଶୁଭ ରଙ୍ଗ', en: 'Lucky Color' },
   { name: 'mulanka', or: 'ମୂଳାଙ୍କ', en: 'Mulanka' },
@@ -807,13 +806,15 @@ export function JatakaView({
   }, [state, lang]);
 
   const setField = (name: string, value: string) => {
+    const clean = value.replace(/[\r\n]+/g, ' ');
     setState((prev) => ({
       ...prev,
-      fields: { ...prev.fields, [name]: value },
+      fields: { ...prev.fields, [name]: clean },
     }));
   };
 
-  const getField = (name: string) => state.fields[name] ?? '';
+  const getField = (name: string) =>
+    (state.fields[name] ?? '').replace(/[\r\n]+/g, ' ');
 
   const setAutoField = <K extends keyof JatakaAutoInput>(
     key: K,
@@ -2056,20 +2057,24 @@ export function JatakaView({
             </div>
           </section>
 
-          {/* Card 4: Mahadasha (6 boxed pairs of Bhokta / Bhogya) */}
+          {/* Card 4: Mahadasha (Row 1 has top blank line + ଭୋକ୍ତ/ଭୋଗ୍ୟ + ତା; Rows 2–6 have ଭୋକ୍ତ/ଭୋଗ୍ୟ + ତା) */}
           <section className="bg-white border border-orange-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
             <h2 className="text-sm font-bold text-[#991B1B] font-display-odia border-b border-orange-100 pb-2">
-              {or ? 'ମହାଦଶା (୬ ଯୋଡ଼ା — ଭୋକ୍ତ ଓ ଭୋଗ୍ୟ)' : 'Mahadasha (6 Pairs — Bhokta & Bhogya)'}
+              {or
+                ? 'ବିଂଶୋତ୍ତରୀ ମହାଦଶା (ବୟସ ଓ ତାରିଖ ଅନୁଯାୟୀ)'
+                : 'Vimshottari Mahadasha (Age-wise & Date-wise)'}
             </h2>
             <div className="space-y-2">
               {Array.from({ length: 6 }, (_, i) => {
                 const lordKey = `d_lord_${i}`;
+                const ageKey = `d_age_${i}`;
                 const bhogaKey = `d_bhoga_${i}`;
                 const bhogyaKey = `d_bhogya_${i}`;
+                const dateKey = `d_date_${i}`;
                 return (
                   <div
                     key={i}
-                    className="grid grid-cols-1 sm:grid-cols-[120px_1fr_1fr] gap-2 bg-[#FFFDF5] border border-orange-100 rounded-md p-2"
+                    className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-2 bg-[#FFFDF5] border border-orange-100 rounded-md p-2"
                   >
                     <label className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
@@ -2079,33 +2084,64 @@ export function JatakaView({
                         type="text"
                         value={getField(lordKey)}
                         onChange={(e) => setField(lordKey, e.target.value)}
-                        placeholder={or ? 'ଗ୍ରହ/ଦଶା' : 'Planet'}
+                        placeholder={or ? 'ମହାଦଶା' : 'Lord'}
                         aria-label={`${or ? 'ମହାଦଶା ଘର' : 'Mahadasha box'} ${d(i + 1)}`}
                         className="w-full min-w-0 min-h-[38px] px-2.5 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
                       />
                     </label>
-                    <label className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap min-w-[50px]">
-                        {or ? 'ଭୋକ୍ତ :' : 'Bhokta :'}
-                      </span>
-                      <input
-                        type="text"
-                        value={getField(bhogaKey)}
-                        onChange={(e) => setField(bhogaKey, e.target.value)}
-                        className="flex-1 min-w-0 min-h-[38px] px-2.5 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
-                      />
-                    </label>
-                    <label className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap min-w-[50px]">
-                        {or ? 'ଭୋଗ୍ୟ :' : 'Bhogya :'}
-                      </span>
-                      <input
-                        type="text"
-                        value={getField(bhogyaKey)}
-                        onChange={(e) => setField(bhogyaKey, e.target.value)}
-                        className="flex-1 min-w-0 min-h-[38px] px-2.5 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
-                      />
-                    </label>
+                    <div
+                      className={`grid grid-cols-2 ${
+                        i === 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+                      } gap-2`}
+                    >
+                      {i === 0 && (
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={getField(ageKey)}
+                            onChange={(e) => setField(ageKey, e.target.value)}
+                            aria-label={or ? 'ମହାଦଶା ପ୍ରାରମ୍ଭ ଲେଖା' : 'Mahadasha top line'}
+                            className="flex-1 min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
+                          />
+                        </label>
+                      )}
+                      <label className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
+                          {or ? 'ଭୋକ୍ତ :' : 'Bhokta :'}
+                        </span>
+                        <input
+                          type="text"
+                          value={getField(bhogaKey)}
+                          onChange={(e) => setField(bhogaKey, e.target.value)}
+                          aria-label={`${or ? 'ଭୋକ୍ତ' : 'Bhokta'} ${d(i + 1)}`}
+                          className="flex-1 min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
+                          {or ? 'ଭୋଗ୍ୟ :' : 'Bhogya :'}
+                        </span>
+                        <input
+                          type="text"
+                          value={getField(bhogyaKey)}
+                          onChange={(e) => setField(bhogyaKey, e.target.value)}
+                          aria-label={`${or ? 'ଭୋଗ୍ୟ' : 'Bhogya'} ${d(i + 1)}`}
+                          className="flex-1 min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
+                          {or ? 'ତା :' : 'Date :'}
+                        </span>
+                        <input
+                          type="text"
+                          value={getField(dateKey)}
+                          onChange={(e) => setField(dateKey, e.target.value)}
+                          aria-label={`${or ? 'ତାରିଖ ଅନୁଯାୟୀ ମହାଦଶା' : 'Date-wise Mahadasha'} ${d(i + 1)}`}
+                          className="flex-1 min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
+                        />
+                      </label>
+                    </div>
                   </div>
                 );
               })}
@@ -2227,7 +2263,7 @@ export function JatakaView({
             </header>
 
         {/* Continuous Flowing Paragraph from ଜାତକଙ୍କ ନାମ to ପୁତ୍ର/କନ୍ୟା — auto-adjusted width per text content */}
-        <section className="jataka-form-paragraph">
+        <section className="jataka-form-paragraph jataka-personal-paragraph">
           {PERSONAL_FIELDS.map((field) => (
             <span key={field.name} className="jataka-field-pair">
               <span className="jataka-lbl font-display-odia">
@@ -2263,7 +2299,7 @@ export function JatakaView({
                     }
                   : undefined
               }
-              className="w-full max-w-[222px] aspect-square"
+              className="w-full max-w-[236px] aspect-square"
             />
             {!exportCapture && (
               <button
@@ -2314,7 +2350,7 @@ export function JatakaView({
             <JatakaRashiChakra
               lang={lang}
               useOdiaDigits={useOdiaDigits}
-              className="w-full max-w-[288px] h-auto select-none block"
+              className="w-full max-w-[298px] h-auto select-none block"
             />
           </div>
         </section>
@@ -2619,18 +2655,27 @@ export function JatakaView({
           <div className="jataka-dasha-panel">
             <div className="jataka-dasha-header-grid">
               <div className="jataka-dasha-heading font-display-odia">
-                {or ? 'ମହାଦଶା' : 'Mahadasha'}
+                {or ? 'ବିଂଶୋତ୍ତରୀ ମହାଦଶା' : 'Vimshottari Mahadasha'}
               </div>
-              <div aria-hidden="true" />
+              <div className="jataka-dasha-heading jataka-dasha-heading-left font-display-odia">
+                {or ? 'ବୟସ ଅନୁଯାୟୀ ମହାଦଶା' : 'Age-wise Mahadasha'}
+              </div>
+              <div className="jataka-dasha-heading jataka-dasha-heading-left font-display-odia">
+                {or ? 'ତାରିଖ ଅନୁଯାୟୀ ମହାଦଶା' : 'Date-wise Mahadasha'}
+              </div>
             </div>
             <div className="jataka-dasha-table-rows">
               {Array.from({ length: 6 }, (_, i) => {
                 const lordKey = `d_lord_${i}`;
+                const ageKey = `d_age_${i}`;
                 const bhogaKey = `d_bhoga_${i}`;
                 const bhogyaKey = `d_bhogya_${i}`;
+                const dateKey = `d_date_${i}`;
                 const lordVal = getField(lordKey);
+                const ageVal = getField(ageKey);
                 const bhogaVal = getField(bhogaKey);
                 const bhogyaVal = getField(bhogyaKey);
+                const dateVal = getField(dateKey);
                 return (
                   <div key={i} className="jataka-dasha-entry">
                     <div className="jataka-dasha-box">
@@ -2644,12 +2689,30 @@ export function JatakaView({
                           name={lordKey}
                           value={lordVal}
                           onChange={(e) => setField(lordKey, e.target.value)}
-                          aria-label={`${or ? 'ମହାଦଶା' : 'Mahadasha'} ${d(i + 1)}`}
+                          aria-label={`${or ? 'ବିଂଶୋତ୍ତରୀ ମହାଦଶା' : 'Vimshottari Mahadasha'} ${d(i + 1)}`}
                         />
                       )}
                     </div>
 
                     <div className="jataka-dasha-lines">
+                      {i === 0 && (
+                        <div className="jataka-dasha-line">
+                          {exportCapture ? (
+                            <span className="jataka-dasha-line-val">
+                              {ageVal.trim() ? ageVal.trim() : '\u00A0'}
+                            </span>
+                          ) : (
+                            <input
+                              type="text"
+                              name={ageKey}
+                              value={ageVal}
+                              onChange={(e) => setField(ageKey, e.target.value)}
+                              aria-label={or ? 'ମହାଦଶା ପ୍ରାରମ୍ଭ ଲେଖା' : 'Mahadasha top line'}
+                            />
+                          )}
+                        </div>
+                      )}
+
                       <div className="jataka-dasha-line">
                         <span className="jataka-dasha-lbl font-display-odia">
                           {or ? 'ଭୋକ୍ତ' : 'Bhokta'}
@@ -2688,6 +2751,27 @@ export function JatakaView({
                         )}
                       </div>
                     </div>
+
+                    <div className="jataka-dasha-date-col">
+                      <div className="jataka-dasha-line">
+                        <span className="jataka-dasha-lbl jataka-dasha-lbl-short font-display-odia">
+                          {or ? 'ତା' : 'Date'}
+                        </span>
+                        {exportCapture ? (
+                          <span className="jataka-dasha-line-val">
+                            {dateVal.trim() ? dateVal.trim() : '\u00A0'}
+                          </span>
+                        ) : (
+                          <input
+                            type="text"
+                            name={dateKey}
+                            value={dateVal}
+                            onChange={(e) => setField(dateKey, e.target.value)}
+                            aria-label={`${or ? 'ତାରିଖ ଅନୁଯାୟୀ ମହାଦଶା' : 'Date-wise Mahadasha'} ${d(i + 1)}`}
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -2697,7 +2781,7 @@ export function JatakaView({
 
         {/* Continuous Flowing Footer Paragraph (ଘାତବାର to ଭାଗ୍ୟାଙ୍କ) & Auto-Sizing Place/Date + Blank Editable Ganaka Name */}
         <footer className="jataka-footer-grid">
-          <div className="jataka-form-paragraph">
+          <div className="jataka-form-paragraph jataka-bottom-paragraph">
             {FOOTER_FIELDS.map((field) => (
               <span key={field.name} className="jataka-field-pair">
                 <span className="jataka-lbl font-display-odia">
