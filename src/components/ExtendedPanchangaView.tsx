@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import { Loader2, AlertTriangle, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { BODY_LABELS, NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
@@ -7,14 +7,26 @@ import {
   SHIVA_VASA_BY_REMAINDER,
   type ExtendedPanjikaReport,
 } from '../shared/extendedPanchanga.ts';
+import { NAKSHATRA_PADA_AKSHARAS } from '../shared/namakaranaAndVastu.ts';
+import { EmptyChartState } from './EmptyChartState.tsx';
 
 interface Props {
   chart: ChartResponse | null;
   lang: Language;
   useOdiaDigits: boolean;
+  onGoToWorkbench?: () => void;
+  onGenerateNow?: () => void;
+  onOpenMuhurta?: () => void;
 }
 
-export function ExtendedPanchangaView({ chart, lang, useOdiaDigits }: Props) {
+export function ExtendedPanchangaView({
+  chart,
+  lang,
+  useOdiaDigits,
+  onGoToWorkbench,
+  onGenerateNow,
+  onOpenMuhurta,
+}: Props) {
   const [report, setReport] = useState<ExtendedPanjikaReport | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -47,9 +59,15 @@ export function ExtendedPanchangaView({ chart, lang, useOdiaDigits }: Props) {
 
   if (!chart) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md p-8 text-center text-sm text-slate-500">
-        {or ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।' : 'Generate a chart first to compute exact Panchanga & Muhurta.'}
-      </div>
+      <EmptyChartState
+        lang={lang}
+        titleOr="ସୂକ୍ଷ୍ମ ପଞ୍ଚାଙ୍ଗ ଓ ଘାତ ଚକ୍ର ଦେଖନ୍ତୁ"
+        titleEn="Compute Exact Panchanga & Ghataka"
+        descOr="ତିଥି ଶେଷ ସମୟ, ଇଷ୍ଟକାଳ (ଦଣ୍ଡ-ପଳ), ଶିବ ବାସ ଏବଂ ଜନ୍ମ ରାଶି ଅନୁସାରେ ଘାତ ଚକ୍ର ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଚକ୍ର ଗଣନା କରନ୍ତୁ।"
+        descEn="Generate a chart first to view exact Panchanga end-times, Odia Ishtakala, Shiva Vasa, and Ghataka Chakra."
+        onGenerateNow={onGenerateNow}
+        onGoToWorkbench={onGoToWorkbench}
+      />
     );
   }
 
@@ -250,15 +268,27 @@ export function ExtendedPanchangaView({ chart, lang, useOdiaDigits }: Props) {
       {/* Shiva Vasa for Rudrabhishekam */}
       {report && (
         <section className="space-y-3">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900 font-display-odia">
-              {or ? 'ଶିବ ବାସ (ରୁଦ୍ରାଭିଷେକ ବିଚାର)' : 'Shiva Vasa for Rudrabhishekam'}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {or
-                ? 'କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ପାଇଁ ତିଥି ଅନୁସାରେ ଶିବ ବାସ ନିରୂପଣ (କୈଳାସ, ଗୌରୀ ସନ୍ନିଧି ଓ ବୃଷଭାରୂଢ଼ ଶୁଭ; ଶିବରାତ୍ରି, ପ୍ରଦୋଷ, ଶ୍ରାବଣ ସୋମବାର ଓ ନିତ୍ୟ ପୂଜାରେ ବାସ ବିଚାର ଅନାବଶ୍ୟକ)।'
-                : 'Classical Shiva Vasa from lunar Tithi for desire-oriented (Kamya) Rudrabhishekam. Always permitted on Mondays, Pradosha, Shivaratri, and daily Nitya worship.'}
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900 font-display-odia">
+                {or ? 'ଶିବ ବାସ (ରୁଦ୍ରାଭିଷେକ ବିଚାର)' : 'Shiva Vasa for Rudrabhishekam'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5 max-w-3xl">
+                {or
+                  ? 'କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ପାଇଁ ତିଥି ଅନୁସାରେ ଶିବ ବାସ ନିରୂପଣ (କୈଳାସ, ଗୌରୀ ସନ୍ନିଧି ଓ ବୃଷଭାରୂଢ଼ ଶୁଭ; ଶିବରାତ୍ରି, ପ୍ରଦୋଷ, ଶ୍ରାବଣ ସୋମବାର ଓ ନିତ୍ୟ ପୂଜାରେ ବାସ ବିଚାର ଅନାବଶ୍ୟକ)।'
+                  : 'Classical Shiva Vasa from lunar Tithi for desire-oriented (Kamya) Rudrabhishekam. Always permitted on Mondays, Pradosha, Shivaratri, and daily Nitya worship.'}
+              </p>
+            </div>
+            {onOpenMuhurta && (
+              <button
+                type="button"
+                onClick={onOpenMuhurta}
+                className="px-3 py-1.5 text-xs font-semibold text-[#C2410C] bg-orange-50/70 border border-orange-200 hover:bg-orange-100/70 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <span>{or ? 'ମାସିକ ଶିବ ବାସ କ୍ୟାଲେଣ୍ଡର' : 'Monthly Shiva Vasa Calendar'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -387,6 +417,19 @@ export function ExtendedPanchangaView({ chart, lang, useOdiaDigits }: Props) {
                 [or ? 'ରଜ୍ଜୁ' : 'Rajju', or ? report.avakahada.rajjuOr : report.avakahada.rajjuEn],
                 [or ? 'ରାଶି ଅଧିପତି' : 'Rashi Lord', or ? BODY_LABELS[report.avakahada.rashiLord].or : BODY_LABELS[report.avakahada.rashiLord].en],
                 [or ? 'ନକ୍ଷତ୍ର ଅଧିପତି' : 'Nakshatra Lord', report.avakahada.nakshatraLord],
+                [
+                  or ? 'ନାମକରଣ ଅକ୍ଷର (ପାଦ)' : 'Namakarana Akshara',
+                  (() => {
+                    const syl =
+                      NAKSHATRA_PADA_AKSHARAS[report.nakshatra.index]?.[
+                        Math.max(0, Math.min(3, report.topoMoon.geoPada - 1))
+                      ];
+                    if (!syl) return '—';
+                    return or
+                      ? `${syl.or} (${d(report.topoMoon.geoPada)}ୟ ପାଦ)`
+                      : `${syl.en} (Pada ${report.topoMoon.geoPada})`;
+                  })(),
+                ],
               ] as const).map(([label, val]) => (
                 <div key={label} className="px-4 py-2 flex items-center justify-between gap-4">
                   <span className="text-slate-500">{label}</span>

@@ -28,7 +28,7 @@ import {
 import { PlaceSearchPicker } from './components/PlaceSearchPicker.tsx';
 import { PurbaBharatiyaChart } from './components/PurbaBharatiyaChart.tsx';
 import { DataTable } from './components/DataTable.tsx';
-import { NavDrawer, type AppView } from './components/NavDrawer.tsx';
+import { NavDrawer, type AppView, type UxMode } from './components/NavDrawer.tsx';
 import { SettingsModal } from './components/SettingsModal.tsx';
 import { PersonPatrikaView } from './components/PersonPatrikaView.tsx';
 import { JatakaView } from './components/JatakaView.tsx';
@@ -42,7 +42,10 @@ import { StrengthsAndAVView } from './components/StrengthsAndAVView.tsx';
 import { ExtendedPanchangaView } from './components/ExtendedPanchangaView.tsx';
 import { TransitsAndDashasView } from './components/TransitsAndDashasView.tsx';
 import { GuidanceAndRemediesView } from './components/GuidanceAndRemediesView.tsx';
+import { MuhurtaCalendarView } from './components/MuhurtaCalendarView.tsx';
 import { KundaliMatchingView } from './components/KundaliMatchingView.tsx';
+import { TodayHomeView } from './components/TodayHomeView.tsx';
+import { MrutyuDoshaView } from './components/MrutyuDoshaView.tsx';
 import { PATRIKA_TEXT } from './shared/patrikaI18n.ts';
 import { loadPersonProfiles } from './shared/profiles.ts';
 
@@ -114,11 +117,15 @@ export default function App() {
   const [showHouseNumbers, setShowHouseNumbers] = useState<boolean>(() =>
     readSavedSetting<boolean>('jyotish_house_numbers', true)
   );
+  const [uxMode, setUxMode] = useState<UxMode>(() => {
+    const saved = readSavedSetting<string>('jyotish_ux_mode', 'easy');
+    return saved === 'pro' ? 'pro' : 'easy';
+  });
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [selectedBodyId, setSelectedBodyId] = useState<BodyId | null>(null);
   const [selectedYogaId, setSelectedYogaId] = useState<string | null>(null);
   const [highlightedYogaBodies, setHighlightedYogaBodies] = useState<BodyId[]>([]);
-  const [activeView, setActiveView] = useState<AppView>('workbench');
+  const [activeView, setActiveView] = useState<AppView>('today');
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [savedProfilesCount, setSavedProfilesCount] = useState<number>(
     () => loadPersonProfiles().length
@@ -143,11 +150,12 @@ export default function App() {
       window.localStorage.setItem('jyotish_odia_digits', JSON.stringify(useOdiaDigits));
       window.localStorage.setItem('jyotish_node_mode', JSON.stringify(nodeMode));
       window.localStorage.setItem('jyotish_house_numbers', JSON.stringify(showHouseNumbers));
+      window.localStorage.setItem('jyotish_ux_mode', JSON.stringify(uxMode));
       window.localStorage.setItem('jyotish_defaults_v', DEFAULTS_VERSION);
     } catch {
       // Ignore storage quota errors
     }
-  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers]);
+  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers, uxMode]);
 
   const [chart, setChart] = useState<ChartResponse | null>(null);
   const [isBusy, setIsBusy] = useState<boolean>(false);
@@ -298,16 +306,99 @@ export default function App() {
 
   const activeAyanamsaMeta = AYANAMSA_OPTIONS.find((a) => a.id === form.ayanamsa);
 
+  const PRO_ONLY_VIEWS = new Set<AppView>(['vargas', 'strengths', 'transits', 'dasha']);
+
+  const navigateToView = useCallback((view: AppView) => {
+    if (PRO_ONLY_VIEWS.has(view)) {
+      setUxMode('pro');
+    }
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleChangeUxMode = useCallback(
+    (nextMode: UxMode) => {
+      setUxMode(nextMode);
+      if (nextMode === 'easy') {
+        if (activeView === 'vargas' || activeView === 'strengths' || activeView === 'dasha') {
+          setActiveView('workbench');
+        } else if (activeView === 'transits') {
+          setActiveView('guidance');
+        }
+      }
+    },
+    [activeView]
+  );
+
+  type NavCategoryId =
+    | 'today_cat'
+    | 'patrika_cat'
+    | 'charts_cat'
+    | 'panchanga_cat'
+    | 'guidance_cat';
+
+  const navCategories: ReadonlyArray<{
+    id: NavCategoryId;
+    label: string;
+    views: ReadonlyArray<{ id: AppView; label: string; proOnly?: boolean }>;
+  }> = [
+    {
+      id: 'today_cat',
+      label: lang === 'or' ? 'ଆଜି (ମୂଳ)' : 'Today',
+      views: [{ id: 'today', label: lang === 'or' ? 'ଆଜି' : 'Today' }],
+    },
+    {
+      id: 'patrika_cat',
+      label: lang === 'or' ? 'ପତ୍ରିକା ଓ ଜାତକ' : 'Patrika & Jataka',
+      views: [
+        { id: 'patrika', label: lang === 'or' ? 'ଜନ୍ମ ପତ୍ରିକା' : 'Janma Patrika' },
+        { id: 'jataka', label: lang === 'or' ? 'ଜାତକ' : 'Jataka' },
+      ],
+    },
+    {
+      id: 'charts_cat',
+      label: lang === 'or' ? 'ଲଗ୍ନ ଓ ବଳ' : 'Charts & Strengths',
+      views: [
+        { id: 'workbench', label: lang === 'or' ? 'ଲଗ୍ନ ଚକ୍ର' : 'Lagna Chart' },
+        { id: 'vargas', label: lang === 'or' ? 'ବର୍ଗ ଓ ଭାବ' : 'Vargas & Bhava', proOnly: true },
+        { id: 'strengths', label: lang === 'or' ? 'ଷଡ଼ବଳ ଓ AV' : 'Shadbala & AV', proOnly: true },
+        { id: 'dasha', label: lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା' : 'Vimshottari', proOnly: true },
+      ],
+    },
+    {
+      id: 'panchanga_cat',
+      label: lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ ଓ ମୁହୂର୍ତ୍ତ' : 'Panchanga & Muhurta',
+      views: [
+        { id: 'panchanga', label: lang === 'or' ? 'ସୂକ୍ଷ୍ମ ପଞ୍ଚାଙ୍ଗ' : 'Exact Panchanga' },
+        { id: 'muhurta', label: lang === 'or' ? 'ଶୁଭ ମୁହୂର୍ତ୍ତ କ୍ୟାଲେଣ୍ଡର' : 'Muhurta Calendar' },
+        { id: 'mrutyu', label: lang === 'or' ? 'ମୃତ୍ୟୁ ଓ ପୁଷ୍କର ଦୋଷ' : 'Mrutyu & Pushkara' },
+      ],
+    },
+    {
+      id: 'guidance_cat',
+      label: lang === 'or' ? 'ଫଳାଫଳ ଓ ମେଳକ' : 'Guidance & Matching',
+      views: [
+        { id: 'guidance', label: lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies' },
+        { id: 'matching', label: lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching' },
+        { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଅତିରିକ୍ତ ଦଶା' : 'Transits & Dashas', proOnly: true },
+      ],
+    },
+  ];
+
+  const activeCategory =
+    navCategories.find((cat) => cat.views.some((v) => v.id === activeView)) ??
+    navCategories[0];
+  const visibleSubTabs = activeCategory.views.filter(
+    (v) => uxMode === 'pro' || !v.proOnly
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] print:min-h-0 print:block print:bg-white">
       <NavDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         activeView={activeView}
-        onSelectView={(view) => {
-          setActiveView(view);
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
+        onSelectView={navigateToView}
         lang={lang}
         useOdiaDigits={useOdiaDigits}
         savedProfilesCount={savedProfilesCount}
@@ -324,11 +415,14 @@ export default function App() {
         onChangeNodeMode={setNodeMode}
         showHouseNumbers={showHouseNumbers}
         onToggleHouseNumbers={() => setShowHouseNumbers((v) => !v)}
+        uxMode={uxMode}
+        onChangeUxMode={handleChangeUxMode}
         onResetDefaults={() => {
           setLang('or');
           setUseOdiaDigits(true);
           setNodeMode('mean');
           setShowHouseNumbers(true);
+          handleChangeUxMode('easy');
         }}
       />
 
@@ -346,7 +440,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveView('workbench')}
+              onClick={() => navigateToView('today')}
               className="flex items-center gap-2 text-[15px] sm:text-lg font-bold tracking-tight text-slate-900 font-display-odia text-left min-w-0 cursor-pointer"
             >
               <img
@@ -378,12 +472,14 @@ export default function App() {
               >
                 {lang === 'or' ? 'ଯୋଗ' : 'Yogas'}
               </a>
-              <a
-                href="#parameters"
-                className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-              >
-                {t.navAstro}
-              </a>
+              {uxMode === 'pro' && (
+                <a
+                  href="#parameters"
+                  className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {t.navAstro}
+                </a>
+              )}
               <a
                 href="#methodology"
                 className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
@@ -415,19 +511,25 @@ export default function App() {
           ) : (
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
               <span className="text-slate-800 whitespace-nowrap shrink-0">
-                {activeView === 'dasha'
-                  ? PATRIKA_TEXT[lang].menuDashaTitle
-                  : activeView === 'vargas'
-                    ? lang === 'or' ? 'ବର୍ଗ ଚକ୍ର ଓ ଭାବ ଚଳିତ' : 'Vargas & Bhava Chalit'
-                    : activeView === 'strengths'
-                      ? lang === 'or' ? 'ଷଡ଼ବଳ ଓ ଅଷ୍ଟକବର୍ଗ' : 'Shadbala & Ashtakavarga'
-                      : activeView === 'panchanga'
-                        ? lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ ଓ ମୁହୂର୍ତ୍ତ' : 'Panchanga & Muhurta'
-                        : activeView === 'transits'
-                          ? lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas'
-                          : activeView === 'guidance'
-                            ? lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies'
-                            : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
+                {activeView === 'today'
+                  ? lang === 'or' ? 'ଆଜିର ସାରାଂଶ' : 'Today Summary'
+                  : activeView === 'dasha'
+                    ? PATRIKA_TEXT[lang].menuDashaTitle
+                    : activeView === 'vargas'
+                      ? lang === 'or' ? 'ବର୍ଗ ଚକ୍ର ଓ ଭାବ ଚଳିତ' : 'Vargas & Bhava Chalit'
+                      : activeView === 'strengths'
+                        ? lang === 'or' ? 'ଷଡ଼ବଳ ଓ ଅଷ୍ଟକବର୍ଗ' : 'Shadbala & Ashtakavarga'
+                        : activeView === 'panchanga'
+                          ? lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ ଓ ମୁହୂର୍ତ୍ତ' : 'Panchanga & Muhurta'
+                          : activeView === 'muhurta'
+                            ? lang === 'or' ? 'ଶୁଭ ମୁହୂର୍ତ୍ତ କ୍ୟାଲେଣ୍ଡର' : 'Muhurta Calendar'
+                            : activeView === 'mrutyu'
+                              ? lang === 'or' ? 'ମୃତ୍ୟୁ ଓ ପୁଷ୍କର ଦୋଷ' : 'Mrutyu & Pushkara Dosha'
+                              : activeView === 'transits'
+                                ? lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas'
+                                : activeView === 'guidance'
+                                  ? lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies'
+                                  : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
               </span>
             </nav>
           )}
@@ -443,7 +545,12 @@ export default function App() {
               <Settings className="w-[18px] h-[18px]" />
             </button>
 
-            {activeView !== 'patrika' && activeView !== 'jataka' && (
+            {activeView !== 'today' &&
+              activeView !== 'patrika' &&
+              activeView !== 'jataka' &&
+              activeView !== 'muhurta' &&
+              activeView !== 'mrutyu' &&
+              activeView !== 'matching' && (
               <button
                 type="button"
                 onClick={() => {
@@ -476,48 +583,92 @@ export default function App() {
         </div>
       </header>
 
-      {/* Scrollable Quick Workspace Switcher (user-friendly 1-tap navigation on desktop & mobile) */}
+      {/* Grouped 5-Category Navigation Bar + Easy/Pro Mode Switch + Sub-Tabs */}
       <div className="no-print bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-5 overflow-x-auto">
-          <div className="flex items-center gap-1 py-2 min-w-max" role="tablist" aria-label="Workspace tabs">
-            {([
-              { id: 'patrika', label: lang === 'or' ? 'ଜନ୍ମ ପତ୍ରିକା' : 'Janma Patrika' },
-              { id: 'jataka', label: lang === 'or' ? 'ଜାତକ' : 'Jataka' },
-              { id: 'workbench', label: lang === 'or' ? 'ଲଗ୍ନ ଚକ୍ର' : 'Lagna Chart' },
-              { id: 'vargas', label: lang === 'or' ? 'ବର୍ଗ ଓ ଭାବ' : 'Vargas & Bhava' },
-              { id: 'strengths', label: lang === 'or' ? 'ଷଡ଼ବଳ ଓ AV' : 'Shadbala & AV' },
-              { id: 'panchanga', label: lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ' : 'Panchanga' },
-              { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas' },
-              { id: 'guidance', label: lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies' },
-              { id: 'matching', label: lang === 'or' ? 'ମେଳକ' : 'Matching' },
-              { id: 'dasha', label: lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା' : 'Vimshottari' },
-            ] as const).map((tab) => {
-              const active = activeView === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setActiveView(tab.id);
-                    window.scrollTo({ top: 0, behavior: 'auto' });
-                  }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-[#C2410C] text-white'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full" role="tablist" aria-label="Workspace categories">
+              {navCategories.map((cat) => {
+                const active = activeCategory.id === cat.id;
+                const firstView = cat.views[0].id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => navigateToView(firstView)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#C2410C] text-white'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0">
+              <button
+                type="button"
+                onClick={() => handleChangeUxMode('easy')}
+                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  uxMode === 'easy'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'or' ? 'ସହଜ ମୋଡ୍' : 'Easy'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeUxMode('pro')}
+                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  uxMode === 'pro'
+                    ? 'bg-white text-[#C2410C] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'or' ? 'ପ୍ରୋ ମୋଡ୍' : 'Pro'}
+              </button>
+            </div>
           </div>
+
+          {visibleSubTabs.length > 1 && (
+            <div className="flex items-center gap-1.5 pb-2 pt-1 border-t border-slate-100 overflow-x-auto">
+              {visibleSubTabs.map((tab) => {
+                const isSubActive = activeView === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => navigateToView(tab.id)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isSubActive
+                        ? 'bg-orange-50 text-[#9A3412] border border-orange-200'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-8 sm:space-y-10 patrika-print-root">
+        {activeView === 'today' && (
+          <TodayHomeView
+            chart={chart}
+            lang={lang}
+            useOdiaDigits={useOdiaDigits}
+            onNavigate={navigateToView}
+          />
+        )}
         {activeView === 'patrika' && (
           <PersonPatrikaView
             lang={lang}
@@ -558,6 +709,8 @@ export default function App() {
             useOdiaDigits={useOdiaDigits}
             nodeMode={nodeMode}
             showHouseNumbers={showHouseNumbers}
+            onGoToWorkbench={() => navigateToView('workbench')}
+            onGenerateNow={() => generateChart()}
           />
         )}
 
@@ -566,11 +719,32 @@ export default function App() {
             chart={chart}
             lang={lang}
             useOdiaDigits={useOdiaDigits}
+            onGoToWorkbench={() => navigateToView('workbench')}
+            onGenerateNow={() => generateChart()}
           />
         )}
 
         {activeView === 'panchanga' && (
           <ExtendedPanchangaView
+            chart={chart}
+            lang={lang}
+            useOdiaDigits={useOdiaDigits}
+            onGoToWorkbench={() => navigateToView('workbench')}
+            onGenerateNow={() => generateChart()}
+            onOpenMuhurta={() => navigateToView('muhurta')}
+          />
+        )}
+
+        {activeView === 'muhurta' && (
+          <MuhurtaCalendarView
+            chart={chart}
+            lang={lang}
+            useOdiaDigits={useOdiaDigits}
+          />
+        )}
+
+        {activeView === 'mrutyu' && (
+          <MrutyuDoshaView
             chart={chart}
             lang={lang}
             useOdiaDigits={useOdiaDigits}
@@ -582,6 +756,8 @@ export default function App() {
             chart={chart}
             lang={lang}
             useOdiaDigits={useOdiaDigits}
+            onGoToWorkbench={() => navigateToView('workbench')}
+            onGenerateNow={() => generateChart()}
           />
         )}
 
@@ -591,6 +767,8 @@ export default function App() {
             lang={lang}
             useOdiaDigits={useOdiaDigits}
             nodeMode={nodeMode}
+            onGoToWorkbench={() => navigateToView('workbench')}
+            onGenerateNow={() => generateChart()}
           />
         )}
 
@@ -981,6 +1159,32 @@ export default function App() {
                 )}
               </div>
             )}
+            {/* Quick Workflow Links Below Main Chart */}
+            {chart && (
+              <div className="w-full max-w-[620px] flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => navigateToView('guidance')}
+                  className="px-3 py-1.5 text-xs font-semibold text-[#C2410C] bg-white border border-orange-200 hover:bg-orange-50/70 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ ଦେଖନ୍ତୁ' : 'View Career & Remedies'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('muhurta')}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {lang === 'or' ? 'ଶୁଭ ମୁହୂର୍ତ୍ତ କ୍ୟାଲେଣ୍ଡର' : 'Muhurta Calendar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('matching')}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
@@ -1002,8 +1206,8 @@ export default function App() {
           }}
         />
 
-        {/* Full-Width Astronomical Reference Summary Strip */}
-        {chart && (
+        {/* Full-Width Astronomical Reference Summary Strip (Pro Mode) */}
+        {chart && uxMode === 'pro' && (
           <section id="parameters" className="w-full">
             <h2 className="text-lg font-semibold text-slate-900 font-display-odia mb-3">
               {t.astroSummaryTitle}

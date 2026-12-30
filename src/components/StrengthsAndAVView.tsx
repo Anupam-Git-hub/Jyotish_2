@@ -8,14 +8,23 @@ import {
   type StrengthsReport,
 } from '../shared/strengths.ts';
 import type { ClassicalGrahaId } from '../shared/yogas.ts';
+import { EmptyChartState } from './EmptyChartState.tsx';
 
 interface Props {
   chart: ChartResponse | null;
   lang: Language;
   useOdiaDigits: boolean;
+  onGoToWorkbench?: () => void;
+  onGenerateNow?: () => void;
 }
 
-export function StrengthsAndAVView({ chart, lang, useOdiaDigits }: Props) {
+export function StrengthsAndAVView({
+  chart,
+  lang,
+  useOdiaDigits,
+  onGoToWorkbench,
+  onGenerateNow,
+}: Props) {
   const [report, setReport] = useState<StrengthsReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [expandedPlanet, setExpandedPlanet] = useState<ClassicalGrahaId | null>(null);
@@ -42,9 +51,15 @@ export function StrengthsAndAVView({ chart, lang, useOdiaDigits }: Props) {
 
   if (!chart) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md p-8 text-center text-sm text-slate-500">
-        {or ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।' : 'Generate a chart first to inspect Shadbala & Ashtakavarga.'}
-      </div>
+      <EmptyChartState
+        lang={lang}
+        titleOr="ଷଡ଼ବଳ, ଅଷ୍ଟକବର୍ଗ ଓ ଜୈମିନୀ କାରକ"
+        titleEn="Shadbala, Ashtakavarga & Jaimini Karakas"
+        descOr="ଗ୍ରହମାନଙ୍କ ଷଡ଼ବଳ (ରୂପ/ବିରୁପ), ୩୩୭ ଅଷ୍ଟକବର୍ଗ ବିନ୍ଦୁ ଏବଂ ଜୈମିନୀ ଚରକାରକ ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।"
+        descEn="Generate a chart first to inspect 6-fold Shadbala, 337-bindu Ashtakavarga, and Jaimini Karakas."
+        onGenerateNow={onGenerateNow}
+        onGoToWorkbench={onGoToWorkbench}
+      />
     );
   }
 

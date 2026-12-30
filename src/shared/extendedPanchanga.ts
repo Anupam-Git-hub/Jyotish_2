@@ -434,7 +434,7 @@ const NAK_LORDS = [
 ];
 
 // Traditional Odia / Eastern Indian Ghataka Chakra indexed by Moon Rashi (0=Mesha..11=Meena)
-const GHATAKA_TABLE: ReadonlyArray<{
+export const GHATAKA_TABLE: ReadonlyArray<{
   masaEn: string; masaOr: string;
   tithi: string;
   varaEn: string; varaOr: string;

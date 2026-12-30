@@ -10,11 +10,14 @@ import {
   type GenericDashaPeriod,
   type GocharaReport,
 } from '../shared/transitsAndDashas.ts';
+import { EmptyChartState } from './EmptyChartState.tsx';
 
 interface Props {
   chart: ChartResponse | null;
   lang: Language;
   useOdiaDigits: boolean;
+  onGoToWorkbench?: () => void;
+  onGenerateNow?: () => void;
 }
 
 function getNowIst() {
@@ -22,7 +25,13 @@ function getNowIst() {
   return { date: ist.toISOString().slice(0, 10), time: ist.toISOString().slice(11, 19) };
 }
 
-export function TransitsAndDashasView({ chart, lang, useOdiaDigits }: Props) {
+export function TransitsAndDashasView({
+  chart,
+  lang,
+  useOdiaDigits,
+  onGoToWorkbench,
+  onGenerateNow,
+}: Props) {
   const initialNow = useMemo(() => getNowIst(), []);
   const [transitDate, setTransitDate] = useState(initialNow.date);
   const [transitTime, setTransitTime] = useState(initialNow.time);
@@ -56,9 +65,15 @@ export function TransitsAndDashasView({ chart, lang, useOdiaDigits }: Props) {
 
   if (!chart) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md p-8 text-center text-sm text-slate-500">
-        {or ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।' : 'Generate a chart first to compute Transits & Additional Dashas.'}
-      </div>
+      <EmptyChartState
+        lang={lang}
+        titleOr="ଗୋଚର (ବେଧ-ସାଢ଼େସାତୀ) ଓ ଅତିରିକ୍ତ ଦଶା"
+        titleEn="Transits, Sade Sati & Extra Dashas"
+        descOr="ଗୋଚର ବେଧ, କକ୍ଷ୍ୟା, ଶନି ସାଢ଼େସାତୀ ଏବଂ ଯୋଗିନୀ/ଅଷ୍ଟୋତ୍ତରୀ/ଚର ଦଶା ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।"
+        descEn="Generate a chart first to compute Gochara Vedha, Sade Sati, and Yogini, Ashtottari & Chara Dashas."
+        onGenerateNow={onGenerateNow}
+        onGoToWorkbench={onGoToWorkbench}
+      />
     );
   }
 

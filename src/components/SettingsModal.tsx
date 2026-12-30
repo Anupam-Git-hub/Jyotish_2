@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { RotateCcw, Settings, X } from 'lucide-react';
 import type { NodeDisplayMode } from '../shared/astronomy.ts';
 import { UI_TEXT, type Language } from '../shared/i18n.ts';
+import type { UxMode } from './NavDrawer.tsx';
 
 interface SettingsModalProps {
   open: boolean;
@@ -14,6 +15,8 @@ interface SettingsModalProps {
   onChangeNodeMode: (mode: NodeDisplayMode) => void;
   showHouseNumbers: boolean;
   onToggleHouseNumbers: () => void;
+  uxMode: UxMode;
+  onChangeUxMode: (mode: UxMode) => void;
   onResetDefaults: () => void;
 }
 
@@ -28,6 +31,8 @@ export function SettingsModal({
   onChangeNodeMode,
   showHouseNumbers,
   onToggleHouseNumbers,
+  uxMode,
+  onChangeUxMode,
   onResetDefaults,
 }: SettingsModalProps) {
   const t = UI_TEXT[lang];
@@ -80,8 +85,46 @@ export function SettingsModal({
         </div>
 
         <div className="p-5 space-y-5 overflow-y-auto">
-          {/* 1. Language (Odia default) */}
+          {/* 1. Experience Mode (Easy / Pro) */}
           <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900 font-display-odia">
+                {or ? 'ବ୍ୟବହାର ମୋଡ୍ (ସହଜ / ପ୍ରୋ)' : 'Interface Mode'}
+              </p>
+              <p className="text-xs text-slate-500">
+                {or
+                  ? 'ସହଜ: ଦୈନନ୍ଦିନ ବ୍ୟବହାର · ପ୍ରୋ: ଷଡ଼ବଳ, ବର୍ଗ ଓ ଗୋଚର'
+                  : 'Easy: everyday essentials · Pro: Vargas, Shadbala & Dashas'}
+              </p>
+            </div>
+            <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md shrink-0">
+              <button
+                type="button"
+                onClick={() => onChangeUxMode('easy')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                  uxMode === 'easy'
+                    ? 'bg-white text-[#9A3412] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {or ? 'ସହଜ' : 'Easy'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeUxMode('pro')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                  uxMode === 'pro'
+                    ? 'bg-white text-[#9A3412] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {or ? 'ପ୍ରୋ' : 'Pro'}
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Language (Odia default) */}
+          <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
             <div>
               <p className="text-sm font-semibold text-slate-900 font-display-odia">
                 {t.langToggleLabel}

@@ -4,11 +4,14 @@ import {
   BarChart3,
   BookOpen,
   CalendarClock,
+  CalendarDays,
   Compass,
   FileText,
   Grid2X2,
   HeartHandshake,
+  Home,
   ScrollText,
+  ShieldAlert,
   SunMedium,
   X,
 } from 'lucide-react';
@@ -17,11 +20,16 @@ import { PATRIKA_TEXT } from '../shared/patrikaI18n.ts';
 import { localizeDigits } from '../shared/astronomy.ts';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 
+export type UxMode = 'easy' | 'pro';
+
 export type AppView =
+  | 'today'
   | 'workbench'
   | 'vargas'
   | 'strengths'
   | 'panchanga'
+  | 'muhurta'
+  | 'mrutyu'
   | 'transits'
   | 'guidance'
   | 'matching'
@@ -72,7 +80,16 @@ export function NavDrawer({
     sub: string;
     icon: typeof Compass;
     badge?: string;
+    pro?: boolean;
   }> = [
+    {
+      id: 'today',
+      title: or ? 'ଆଜିର ସାରାଂଶ (ମୂଳ ପୃଷ୍ଠା)' : 'Today Summary (Home)',
+      sub: or
+        ? 'ଆଜିର ତିଥି, ଶିବ ବାସ, ତାରାବଳ ଓ ଶୀଘ୍ର ସେବା'
+        : 'Today’s Tithi, Shiva Vasa, Tarabala & quick links',
+      icon: Home,
+    },
     {
       id: 'patrika',
       title: pt.menuPatrikaTitle,
@@ -93,28 +110,26 @@ export function NavDrawer({
       icon: Compass,
     },
     {
-      id: 'vargas',
-      title: or ? 'ବର୍ଗ ଚକ୍ର ଓ ଭାବ ଚଳିତ' : 'Vargas & Bhava Chalit',
-      sub: or ? 'D-1..D-60, ଅସ୍ତଙ୍ଗତ, ବର୍ଗୋତ୍ତମ, ଦୃଷ୍ଟି' : 'D-1 to D-60, conditions & aspects',
-      icon: Grid2X2,
-    },
-    {
-      id: 'strengths',
-      title: or ? 'ଷଡ଼ବଳ ଓ ଅଷ୍ଟକବର୍ଗ' : 'Shadbala & Ashtakavarga',
-      sub: or ? '୩୩୭ ବିନ୍ଦୁ, ବିଂଶୋପକ ଓ ଜୈମିନୀ' : '337 bindus, Vimshopaka & Jaimini',
-      icon: BarChart3,
-    },
-    {
       id: 'panchanga',
       title: or ? 'ପଞ୍ଚାଙ୍ଗ, ମୁହୂର୍ତ୍ତ ଓ ଘାତ' : 'Panchanga & Muhurta',
       sub: or ? 'ତିଥି ଶେଷ, ଇଷ୍ଟକାଳ, ଅବକହଡ଼ା, ଘାତ' : 'End-times, Ishtakala & Ghataka',
       icon: SunMedium,
     },
     {
-      id: 'transits',
-      title: or ? 'ଗୋଚର, ସାଢ଼େସାତୀ ଓ ଦଶା' : 'Transits & Extra Dashas',
-      sub: or ? 'ବେଧ, କକ୍ଷ୍ୟା, ଯୋଗିନୀ, ଅଷ୍ଟୋତ୍ତରୀ, ଚର' : 'Vedha, Sade Sati, Yogini & Chara',
-      icon: Activity,
+      id: 'muhurta',
+      title: or ? 'ଶୁଭ ମୁହୂର୍ତ୍ତ କ୍ୟାଲେଣ୍ଡର' : 'Muhurta Calendar',
+      sub: or
+        ? 'ମାସିକ ଶିବ ବାସ, ଗୃହ ପ୍ରବେଶ, ବିବାହ, ପଞ୍ଚକ ଓ ତାରାବଳ'
+        : 'Monthly Shiva Vasa, Griha Pravesha, Vivaha & Panchaka',
+      icon: CalendarDays,
+    },
+    {
+      id: 'mrutyu',
+      title: or ? 'ମୃତ୍ୟୁ ଓ ପୁଷ୍କର ଦୋଷ' : 'Mrutyu & Pushkara Dosha',
+      sub: or
+        ? 'ପୁଷ୍କର, ପଞ୍ଚକ ଓ ଶାନ୍ତି ପ୍ରତିକାର'
+        : 'Death Panchaka, Pushkara & Pratikar',
+      icon: ShieldAlert,
     },
     {
       id: 'guidance',
@@ -131,10 +146,32 @@ export function NavDrawer({
       icon: HeartHandshake,
     },
     {
+      id: 'vargas',
+      title: or ? 'ବର୍ଗ ଚକ୍ର ଓ ଭାବ ଚଳିତ' : 'Vargas & Bhava Chalit',
+      sub: or ? 'D-1..D-60, ଅସ୍ତଙ୍ଗତ, ବର୍ଗୋତ୍ତମ, ଦୃଷ୍ଟି' : 'D-1 to D-60, conditions & aspects',
+      icon: Grid2X2,
+      pro: true,
+    },
+    {
+      id: 'strengths',
+      title: or ? 'ଷଡ଼ବଳ ଓ ଅଷ୍ଟକବର୍ଗ' : 'Shadbala & Ashtakavarga',
+      sub: or ? '୩୩୭ ବିନ୍ଦୁ, ବିଂଶୋପକ ଓ ଜୈମିନୀ' : '337 bindus, Vimshopaka & Jaimini',
+      icon: BarChart3,
+      pro: true,
+    },
+    {
+      id: 'transits',
+      title: or ? 'ଗୋଚର, ସାଢ଼େସାତୀ ଓ ଦଶା' : 'Transits & Extra Dashas',
+      sub: or ? 'ବେଧ, କକ୍ଷ୍ୟା, ଯୋଗିନୀ, ଅଷ୍ଟୋତ୍ତରୀ, ଚର' : 'Vedha, Sade Sati, Yogini & Chara',
+      icon: Activity,
+      pro: true,
+    },
+    {
       id: 'dasha',
       title: pt.menuDashaTitle,
       sub: pt.menuDashaSub,
       icon: CalendarClock,
+      pro: true,
     },
   ];
 
@@ -204,6 +241,11 @@ export function NavDrawer({
                 <span className="block min-w-0">
                   <span className="block text-sm font-semibold font-display-odia">
                     {item.title}
+                    {item.pro && (
+                      <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                        · Pro
+                      </span>
+                    )}
                   </span>
                   <span className="block text-[11px] text-slate-500 mt-0.5">
                     {item.sub}

@@ -16,6 +16,7 @@ import {
   type VargasAndConditionsReport,
 } from '../shared/vargasAndConditions.ts';
 import { PurbaBharatiyaChart } from './PurbaBharatiyaChart.tsx';
+import { EmptyChartState } from './EmptyChartState.tsx';
 
 interface Props {
   chart: ChartResponse | null;
@@ -23,6 +24,8 @@ interface Props {
   useOdiaDigits: boolean;
   nodeMode: NodeDisplayMode;
   showHouseNumbers: boolean;
+  onGoToWorkbench?: () => void;
+  onGenerateNow?: () => void;
 }
 
 export function VargasAndChalitView({
@@ -31,6 +34,8 @@ export function VargasAndChalitView({
   useOdiaDigits,
   nodeMode,
   showHouseNumbers,
+  onGoToWorkbench,
+  onGenerateNow,
 }: Props) {
   const [selectedVarga, setSelectedVarga] = useState<VargaId>('D9');
   const [bhavaSystem, setBhavaSystem] = useState<BhavaSystem>('sripati');
@@ -59,9 +64,15 @@ export function VargasAndChalitView({
 
   if (!chart) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md p-8 text-center text-sm text-slate-500">
-        {or ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।' : 'Generate a chart first to inspect Divisional Charts & Conditions.'}
-      </div>
+      <EmptyChartState
+        lang={lang}
+        titleOr="ବର୍ଗ ଚକ୍ର (D-1..D-60) ଓ ଭାବ ଚଳିତ"
+        titleEn="Divisional Charts & Bhava Chalit"
+        descOr="ଷୋଡ଼ଶବର୍ଗ ଚକ୍ର, ନବାଂଶ, ଦଶମାଂଶ, ଗ୍ରହ ଦୃଷ୍ଟି ଓ ଭାବ ଚଳିତ ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।"
+        descEn="Generate a chart first to inspect D-1 to D-60 Shodashvarga charts, Bhava Chalit, and planetary aspects."
+        onGenerateNow={onGenerateNow}
+        onGoToWorkbench={onGoToWorkbench}
+      />
     );
   }
 

@@ -1,41 +1,79 @@
-import { useEffect, useState } from 'react';
-import { Check, Copy, Loader2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, CheckCircle2, Copy, Loader2, AlertTriangle, XCircle } from 'lucide-react';
 import {
   localizeDigits,
   type ChartResponse,
   type NodeDisplayMode,
 } from '../shared/astronomy.ts';
-import { BODY_LABELS, RASHIS, type Language } from '../shared/i18n.ts';
+import { BODY_LABELS, NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
   computeGuidanceReport,
   NAVAGRAHA_REMEDIES,
   type GuidanceReport,
   type PersonalizedGrahaAssessment,
 } from '../shared/guidanceAndRemedies.ts';
+import {
+  computeDailyTransitAlignment,
+  computePersonalVastuAndLuck,
+  getPlanetLabel,
+  NAKSHATRA_PADA_AKSHARAS,
+  type DailyTransitAlignment,
+} from '../shared/namakaranaAndVastu.ts';
 import { formatDashaTimestamp } from '../shared/vimshottari.ts';
+import { EmptyChartState } from './EmptyChartState.tsx';
 
 interface Props {
   chart: ChartResponse | null;
   lang: Language;
   useOdiaDigits: boolean;
   nodeMode: NodeDisplayMode;
+  onGoToWorkbench?: () => void;
+  onGenerateNow?: () => void;
 }
 
-type SectionFilter = 'all' | 'life_career' | 'personal_remedies' | 'navagraha_table';
+type SectionFilter =
+  | 'all'
+  | 'life_career'
+  | 'personal_remedies'
+  | 'namakarana_vastu'
+  | 'navagraha_table';
+
+function getTodayIstDateStr(): string {
+  const istMs = Date.now() + 5.5 * 3600 * 1000;
+  return new Date(istMs).toISOString().slice(0, 10);
+}
 
 export function GuidanceAndRemediesView({
   chart,
   lang,
   useOdiaDigits,
   nodeMode,
+  onGoToWorkbench,
+  onGenerateNow,
 }: Props) {
   const [report, setReport] = useState<GuidanceReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<SectionFilter>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const [targetDate, setTargetDate] = useState<string>(() => getTodayIstDateStr());
+  const [dailyAlignment, setDailyAlignment] = useState<DailyTransitAlignment | null>(null);
+  const [alignmentLoading, setAlignmentLoading] = useState(false);
+  const [selectedNakIdx, setSelectedNakIdx] = useState<number>(0);
+
   const or = lang === 'or';
   const d = (v: string | number) => localizeDigits(v, useOdiaDigits);
+
+  const vastuLuck = useMemo(
+    () => (chart ? computePersonalVastuAndLuck(chart) : null),
+    [chart]
+  );
+
+  useEffect(() => {
+    if (vastuLuck) {
+      setSelectedNakIdx(vastuLuck.birthNakIndex);
+    }
+  }, [vastuLuck]);
 
   useEffect(() => {
     if (!chart) return;
@@ -53,6 +91,22 @@ export function GuidanceAndRemediesView({
     };
   }, [chart, nodeMode]);
 
+  useEffect(() => {
+    if (!chart || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return;
+    let alive = true;
+    setAlignmentLoading(true);
+    computeDailyTransitAlignment(chart, targetDate)
+      .then((res) => {
+        if (alive) setDailyAlignment(res);
+      })
+      .finally(() => {
+        if (alive) setAlignmentLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [chart, targetDate]);
+
   const handleCopyMantra = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -67,16 +121,21 @@ export function GuidanceAndRemediesView({
 
   if (!chart) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md p-8 text-center text-sm text-slate-500">
-        {or
-          ? 'ଫଳାଫଳ, କର୍ମ ବିଚାର ଓ ନବଗ୍ରହ ଉପାୟ ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଗଣନା କରନ୍ତୁ।'
-          : 'Generate a Lagna chart first to view personalized career/life guidance and Navagraha remedies.'}
-      </div>
+      <EmptyChartState
+        lang={lang}
+        titleOr="ଜୀବନ, କର୍ମ ଫଳାଫଳ ଓ ନବଗ୍ରହ ଉପାୟ"
+        titleEn="Unlock Personalized Guidance & Remedies"
+        descOr="ବ୍ୟକ୍ତିଗତ କର୍ମ-ଜୀବନ ବିଶ୍ଳେଷଣ, ଶୁଭ ରତ୍ନ, ବୀଜମନ୍ତ୍ର, ଦୈନିକ ତାରାବଳ ଏବଂ ବାସ୍ତୁ ଦିଗ ଦେଖିବା ପାଇଁ ପ୍ରଥମେ ଜାତକ ଗଣନା କରନ୍ତୁ।"
+        descEn="Generate a chart first to unlock personalized career guidance, gemstone/mantra remedies, daily Tarabala, Vastu directions, and Namakarana."
+        onGenerateNow={onGenerateNow}
+        onGoToWorkbench={onGoToWorkbench}
+      />
     );
   }
 
   const showLife = filter === 'all' || filter === 'life_career';
   const showPersonal = filter === 'all' || filter === 'personal_remedies';
+  const showNamakaranaVastu = filter === 'all' || filter === 'namakarana_vastu';
   const showTable = filter === 'all' || filter === 'navagraha_table';
 
   const verdictColor = (advice: PersonalizedGrahaAssessment['ratnaAdvice']) => {
@@ -123,6 +182,7 @@ export function GuidanceAndRemediesView({
               { id: 'all', or: 'ସମ୍ପୂର୍ଣ୍ଣ ବିବରଣୀ', en: 'All Sections' },
               { id: 'life_career', or: 'ଜୀବନ ଓ କର୍ମ ଫଳାଫଳ', en: 'Life & Career' },
               { id: 'personal_remedies', or: 'ବ୍ୟକ୍ତିଗତ ଉପାୟ', en: 'Personal Remedies' },
+              { id: 'namakarana_vastu', or: 'ନାମକରଣ, ତାରାବଳ ଓ ବାସ୍ତୁ', en: 'Namakarana, Tarabala & Vastu' },
               { id: 'navagraha_table', or: 'ନବଗ୍ରହ ମନ୍ତ୍ର ଓ ରତ୍ନ', en: 'All 9 Graha Table' },
             ] as const
           ).map((tab) => (
@@ -448,6 +508,274 @@ export function GuidanceAndRemediesView({
                   );
                 })}
               </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Section 2.5: Daily Tarabala/Chandrabala Checker, Personal Vastu & Lucky Profile, Namakarana 108 Aksharas */}
+      {vastuLuck && showNamakaranaVastu && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 font-display-odia">
+              {or
+                ? 'ଦୈନିକ ତାରାବଳ-ଚନ୍ଦ୍ରବଳ, ବ୍ୟକ୍ତିଗତ ବାସ୍ତୁ ଓ ନାମକରଣ ଅକ୍ଷର'
+                : 'Daily Tarabala & Chandrabala · Personal Vastu · Namakarana Aksharas'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {or
+                ? 'ଜନ୍ମ ନକ୍ଷତ୍ର ଓ ରାଶି ଆଧାରରେ ଯେକୌଣସି ତାରିଖର ତାରାବଳ/ଚନ୍ଦ୍ରବଳ, ଅନୁକୂଳ ଦିଗ, ଅଙ୍କଜ୍ୟୋତିଷ ସଂଖ୍ୟା ଓ ୧୦୮ ପାଦ ନାମକରଣ ଅକ୍ଷର।'
+                : 'Check Tarabala, Chandrabala & Ghataka for any target date against the natal Moon, plus personalized Vastu directions, Mulanka/Bhagyanka, and all 108 Nakshatra Pada syllables.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            {/* Daily Tarabala, Chandrabala & Ghataka Transit Checker */}
+            <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900 font-display-odia">
+                  {or ? 'ଦୈନିକ ତାରାବଳ, ଚନ୍ଦ୍ରବଳ ଓ ଘାତ ପରୀକ୍ଷା' : 'Daily Tarabala, Chandrabala & Ghataka Checker'}
+                </h3>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTargetDate(getTodayIstDateStr())}
+                    className="text-[11px] font-medium text-[#C2410C] hover:text-[#9A3412] cursor-pointer"
+                  >
+                    {or ? 'ଆଜି' : 'Today'}
+                  </button>
+                  <input
+                    type="date"
+                    aria-label={or ? 'ତାରିଖ ବାଛନ୍ତୁ' : 'Target date'}
+                    value={targetDate}
+                    onChange={(e) => setTargetDate(e.target.value)}
+                    className="px-2 py-1 text-xs font-data bg-white border border-slate-300 rounded focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 space-y-3 text-xs">
+                {alignmentLoading && !dailyAlignment ? (
+                  <div className="flex items-center gap-2 text-slate-500 py-4">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
+                    <span>{or ? 'ଗଣନା ଚାଲିଛି...' : 'Calculating transit alignment...'}</span>
+                  </div>
+                ) : dailyAlignment ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          {d(dailyAlignment.targetDate)} ·{' '}
+                          {or ? dailyAlignment.weekdayOr : dailyAlignment.weekdayEn}
+                        </div>
+                        <div className="text-sm font-bold text-slate-900 font-display-odia mt-0.5">
+                          {or ? NAKSHATRAS[dailyAlignment.transitMoonNak].or : NAKSHATRAS[dailyAlignment.transitMoonNak].en}{' '}
+                          <span className="text-slate-400 font-normal">·</span>{' '}
+                          {or ? RASHIS[dailyAlignment.transitMoonRashi].or : RASHIS[dailyAlignment.transitMoonRashi].en}
+                        </div>
+                      </div>
+                      <div
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                          dailyAlignment.overallStatus === 'favorable'
+                            ? 'text-emerald-700'
+                            : dailyAlignment.overallStatus === 'caution'
+                              ? 'text-rose-700'
+                              : 'text-amber-700'
+                        }`}
+                      >
+                        {dailyAlignment.overallStatus === 'favorable' ? (
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        ) : dailyAlignment.overallStatus === 'caution' ? (
+                          <XCircle className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                        )}
+                        <span>
+                          {dailyAlignment.overallStatus === 'favorable'
+                            ? or ? 'ଅତ୍ୟନ୍ତ ଶୁଭ ଦିନ' : 'Favorable Day'
+                            : dailyAlignment.overallStatus === 'caution'
+                              ? or ? 'ସତର୍କତା / ବର୍ଜ୍ୟ' : 'Caution Day'
+                              : or ? 'ମଧ୍ୟମ / ସାଧାରଣ' : 'Mixed / Routine'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          {or ? 'ତାରାବଳ (ଜନ୍ମ ନକ୍ଷତ୍ରରୁ)' : 'Tarabala (from Birth Nakshatra)'}
+                        </div>
+                        <div
+                          className={`mt-0.5 font-semibold font-display-odia ${
+                            dailyAlignment.tarabala.auspicious === 'good'
+                              ? 'text-emerald-700'
+                              : dailyAlignment.tarabala.auspicious === 'avoid'
+                                ? 'text-rose-700'
+                                : 'text-amber-700'
+                          }`}
+                        >
+                          {or ? dailyAlignment.tarabala.nameOr : dailyAlignment.tarabala.nameEn}
+                        </div>
+                        <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                          {or ? dailyAlignment.tarabala.noteOr : dailyAlignment.tarabala.noteEn}
+                        </p>
+                      </div>
+
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          {or ? 'ଚନ୍ଦ୍ରବଳ (ଜନ୍ମ ରାଶିରୁ)' : 'Chandrabala (from Birth Moon)'}
+                        </div>
+                        <div
+                          className={`mt-0.5 font-semibold font-data ${
+                            dailyAlignment.chandrabalaGood ? 'text-emerald-700' : 'text-amber-700'
+                          }`}
+                        >
+                          {or
+                            ? `${d(dailyAlignment.chandrabalaHouse)}ମ ସ୍ଥାନ (${dailyAlignment.chandrabalaGood ? 'ଶୁଭ' : 'ଦୁର୍ବଳ / ଘାତ ସ୍ଥିତି ପରୀକ୍ଷଣୀୟ'})`
+                            : `House ${dailyAlignment.chandrabalaHouse} (${dailyAlignment.chandrabalaGood ? 'Strong' : 'Weak'})`}
+                        </div>
+                        <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                          {or
+                            ? '୧, ୩, ୬, ୭, ୧୦, ୧୧ ସ୍ଥାନସ୍ଥ ଗୋଚର ଚନ୍ଦ୍ର ଶୁଭ ଚନ୍ଦ୍ରବଳ ଦେଇଥାନ୍ତି।'
+                            : 'Transit Moon in 1, 3, 6, 7, 10, or 11 from natal Moon grants strong Chandrabala.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 text-[11px]">
+                      {dailyAlignment.ghatakaAlertsOr.length > 0 ? (
+                        <div className="text-rose-700 font-medium">
+                          {or ? 'ଘାତ ସତର୍କତା: ' : 'Ghataka Alert: '}
+                          {(or ? dailyAlignment.ghatakaAlertsOr : dailyAlignment.ghatakaAlertsEn).join(' · ')}
+                        </div>
+                      ) : (
+                        <div className="text-emerald-700 font-medium">
+                          {or
+                            ? 'ଏହି ତାରିଖରେ କୌଣସି ଘାତ ବାର, ତିଥି, ନକ୍ଷତ୍ର ବା ଘାତ ଚନ୍ଦ୍ର ନାହିଁ।'
+                            : 'No Ghataka Vara, Tithi, Nakshatra, or Moon sign conflict on this date.'}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Personal Vastu, Colors, Lucky Weekdays & Ankajyotisha */}
+            <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
+                <h3 className="text-sm font-semibold text-slate-900 font-display-odia">
+                  {or ? 'ବ୍ୟକ୍ତିଗତ ବାସ୍ତୁ ଦିଗ, ଶୁଭ ବାର, ରଙ୍ଗ ଓ ଅଙ୍କଜ୍ୟୋତିଷ' : 'Personal Vastu Directions, Lucky Colors & Numerology'}
+                </h3>
+              </div>
+              <div className="divide-y divide-slate-100 text-xs">
+                {(
+                  [
+                    [
+                      or ? 'ଅଧ୍ୟୟନ / କର୍ମ ଦିଗ (ଲଗ୍ନେଶ)' : 'Work / Study Facing (Lagna Lord)',
+                      `${or ? vastuLuck.deskDirectionOr : vastuLuck.deskDirectionEn} · ${getPlanetLabel(vastuLuck.lagnaLord, or)}`,
+                    ],
+                    [
+                      or ? 'ପୂଜା / ଧ୍ୟାନ ଦିଗ (ଭାଗ୍ୟେଶ)' : 'Worship / Prayer Direction (9th Lord)',
+                      `${or ? vastuLuck.prayerDirectionOr : vastuLuck.prayerDirectionEn} · ${getPlanetLabel(vastuLuck.ninthLord, or)}`,
+                    ],
+                    [
+                      or ? 'ଗୃହ ତତ୍ତ୍ୱ ସାମଞ୍ଜସ୍ୟ' : 'Elemental Zone Harmony',
+                      or ? vastuLuck.homeElementDirectionOr : vastuLuck.homeElementDirectionEn,
+                    ],
+                    [
+                      or ? 'ଶୁଭ ବାର (ଲଗ୍ନ-ପଞ୍ଚମ-ନବମ)' : 'Lucky Weekdays',
+                      or ? vastuLuck.luckyDaysOr : vastuLuck.luckyDaysEn,
+                    ],
+                    [
+                      or ? 'ଶୁଭ ରଙ୍ଗ' : 'Favorable Colors',
+                      or ? vastuLuck.luckyColorsOr : vastuLuck.luckyColorsEn,
+                    ],
+                    [
+                      or ? 'ମୂଳାଙ୍କ / ଭାଗ୍ୟାଙ୍କ (ଅଙ୍କଜ୍ୟୋତିଷ)' : 'Mulanka / Bhagyanka',
+                      `${or ? 'ମୂଳାଙ୍କ' : 'Mulanka'} ${d(vastuLuck.mulanka)} · ${or ? 'ଭାଗ୍ୟାଙ୍କ' : 'Bhagyanka'} ${d(vastuLuck.bhagyanka)}`,
+                    ],
+                    [
+                      or ? 'ଶୁଭ ସଂଖ୍ୟା' : 'Lucky Numbers',
+                      vastuLuck.luckyNumbers.map((n) => d(n)).join(', '),
+                    ],
+                  ] as const
+                ).map(([label, val]) => (
+                  <div key={label} className="px-4 py-2.5 flex items-start justify-between gap-4">
+                    <span className="text-slate-500 shrink-0">{label}</span>
+                    <span className="font-semibold text-slate-900 text-right font-data">
+                      {val}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 108 Namakarana Nakshatra Pada Aksharas */}
+          <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 font-display-odia">
+                  {or ? 'ନାମକରଣ ଅକ୍ଷର (୧୦୮ ନକ୍ଷତ୍ର ପାଦ)' : 'Namakarana Aksharas (108 Nakshatra Pada Syllables)'}
+                </h3>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  {or
+                    ? `ଜନ୍ମ ନକ୍ଷତ୍ର: ${NAKSHATRAS[vastuLuck.birthNakIndex].or} (${d(vastuLuck.birthPada)}ୟ ପାଦ) — ଜନ୍ମ ନାମାକ୍ଷର: `
+                    : `Birth Nakshatra: ${NAKSHATRAS[vastuLuck.birthNakIndex].en} (Pada ${vastuLuck.birthPada}) — Natal Sound: `}
+                  <span className="font-bold text-[#C2410C] font-display-odia">
+                    {or ? vastuLuck.namakaranaAkshara.or : vastuLuck.namakaranaAkshara.en}
+                  </span>
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label htmlFor="namakarana-nak-select" className="text-[11px] text-slate-500">
+                  {or ? 'ନକ୍ଷତ୍ର ଦେଖନ୍ତୁ:' : 'Browse Nakshatra:'}
+                </label>
+                <select
+                  id="namakarana-nak-select"
+                  value={selectedNakIdx}
+                  onChange={(e) => setSelectedNakIdx(Number(e.target.value))}
+                  className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                >
+                  {NAKSHATRAS.map((n, idx) => (
+                    <option key={n.en} value={idx}>
+                      {d(idx + 1)}. {or ? n.or : n.en}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+              {NAKSHATRA_PADA_AKSHARAS[selectedNakIdx].map((syl, pIdx) => {
+                const padaNum = pIdx + 1;
+                const isBirthPada =
+                  selectedNakIdx === vastuLuck.birthNakIndex && padaNum === vastuLuck.birthPada;
+                return (
+                  <div
+                    key={padaNum}
+                    className={`p-4 ${isBirthPada ? 'bg-orange-50/70' : 'bg-white'}`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span className="font-data">
+                        {or ? `ପାଦ ${d(padaNum)}` : `Pada ${padaNum}`}
+                      </span>
+                      {isBirthPada && (
+                        <span className="font-semibold text-[#C2410C]">
+                          {or ? 'ଜନ୍ମ ପାଦ' : 'Birth Pada'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 text-xl font-bold text-slate-900 font-display-odia">
+                      {or ? syl.or : syl.en}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-500">
+                      {or ? syl.en : syl.or}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
