@@ -151,9 +151,16 @@ export function NavDrawer({
         }`}
       >
         <div className="h-16 px-5 border-b border-slate-200 flex items-center justify-between gap-4">
-          <span className="text-base font-semibold text-slate-900 font-display-odia">
-            {pt.menuTitle}
-          </span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/assets/aistudio/app_logo_1_c342b587.png"
+              alt="କୁଣ୍ଡଳୀ"
+              className="w-8 h-8 rounded-[22%] object-cover shrink-0 shadow-xs"
+            />
+            <span className="text-base font-bold text-slate-900 font-display-odia truncate">
+              କୁଣ୍ଡଳୀ
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -205,7 +212,7 @@ export function NavDrawer({
         <div className="p-3 border-t border-slate-100 space-y-2.5">
           <PWAInstallButton lang={lang} variant="drawer" />
           <div className="px-1 text-xs text-slate-500">
-            ଜ୍ୟୋତିଷ ଗଣନା · Swiss Ephemeris v2.10.03
+            କୁଣ୍ଡଳୀ · Swiss Ephemeris v2.10.03
           </div>
         </div>
       </aside>

@@ -797,14 +797,22 @@ table.jataka-gochara td input:focus {
 .jataka-dasha-box-val {
   width: 100%;
   height: 100%;
+  box-sizing: border-box;
   border: none;
   background: transparent;
   font-family: var(--font-sans);
   font-size: 11.5px;
+  line-height: 1.25;
   text-align: center;
   color: #1c1917;
-  padding: 1px 4px;
+  padding: 0 4px;
   outline: none;
+}
+
+.jataka-dasha-box-val {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .jataka-dasha-box input:focus {

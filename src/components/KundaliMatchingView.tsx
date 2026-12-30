@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { computeSwissChart } from '../shared/swissEngine.ts';
-import { CITY_PRESETS, NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
+import { NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
+import { PlaceSearchPicker } from './PlaceSearchPicker.tsx';
 import { computeKundaliMatch, type MatchingReport } from '../shared/matching.ts';
 
 interface PersonInput {
@@ -150,23 +151,21 @@ export function KundaliMatchingView({ activeChart, lang, useOdiaDigits }: Props)
         </div>
       </div>
 
-      <div>
-        <label className="block text-xs text-slate-600 mb-1">{or ? 'ସ୍ଥାନ ଚୟନ' : 'City Preset'}</label>
-        <select
-          onChange={(e) => {
-            const c = CITY_PRESETS.find((x) => x.id === e.target.value);
-            if (c) setPerson({ ...person, lat: c.lat.toFixed(4), lon: c.lon.toFixed(4), tzOffsetHours: String(c.tzOffsetHours) });
-          }}
-          defaultValue="bhubaneswar"
-          className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-md"
-        >
-          {CITY_PRESETS.map((c) => (
-            <option key={c.id} value={c.id}>
-              {or ? c.label.or : c.label.en}
-            </option>
-          ))}
-        </select>
-      </div>
+      <PlaceSearchPicker
+        compact
+        lang={lang}
+        label={or ? 'ଜନ୍ମସ୍ଥାନ ଖୋଜନ୍ତୁ' : 'Birth Place'}
+        currentLat={person.lat}
+        currentLon={person.lon}
+        onSelect={(place) =>
+          setPerson({
+            ...person,
+            lat: place.lat.toFixed(4),
+            lon: place.lon.toFixed(4),
+            tzOffsetHours: String(place.tzOffsetHours),
+          })
+        }
+      />
 
       <div className="grid grid-cols-3 gap-2">
         <div>

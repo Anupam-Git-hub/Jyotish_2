@@ -18,12 +18,12 @@ import {
 import { computeSwissChart } from '../shared/swissEngine.ts';
 import {
   AYANAMSA_OPTIONS,
-  CITY_PRESETS,
   NAKSHATRAS,
   RASHIS,
   UI_TEXT,
   type Language,
 } from '../shared/i18n.ts';
+import { PlaceSearchPicker } from './PlaceSearchPicker.tsx';
 import { DASHA_LORD_LABELS, PATRIKA_TEXT } from '../shared/patrikaI18n.ts';
 import {
   computeSubDashas,
@@ -539,40 +539,21 @@ export function VimshottariDashaView({
             />
           </div>
 
-          {/* City Presets */}
-          <div>
-            <span className="block text-xs font-medium text-slate-500 mb-1.5">
-              {t.cityPresetsLabel}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {CITY_PRESETS.map((city) => {
-                const isActive =
-                  Math.abs(Number(form.lat) - city.lat) < 0.01 &&
-                  Math.abs(Number(form.lon) - city.lon) < 0.01;
-                return (
-                  <button
-                    key={city.id}
-                    type="button"
-                    onClick={() =>
-                      setForm((p) => ({
-                        ...p,
-                        lat: city.lat.toFixed(4),
-                        lon: city.lon.toFixed(4),
-                        tzOffsetHours: String(city.tzOffsetHours),
-                      }))
-                    }
-                    className={`px-2 py-1 text-xs rounded border cursor-pointer transition-colors ${
-                      isActive
-                        ? 'bg-orange-50 border-[#C2410C] text-[#9A3412] font-semibold'
-                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {lang === 'or' ? city.label.or : city.label.en}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {/* Birth Place Search */}
+          <PlaceSearchPicker
+            lang={lang}
+            label={t.cityPresetsLabel}
+            currentLat={form.lat}
+            currentLon={form.lon}
+            onSelect={(place) =>
+              setForm((p) => ({
+                ...p,
+                lat: place.lat.toFixed(4),
+                lon: place.lon.toFixed(4),
+                tzOffsetHours: String(place.tzOffsetHours),
+              }))
+            }
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="min-w-0">

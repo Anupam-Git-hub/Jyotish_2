@@ -37,6 +37,7 @@ import {
 import { ManualLagnaChart } from './ManualLagnaChart.tsx';
 import { JatakaRashiChakra } from './JatakaRashiChakra.tsx';
 import { SheetExportPreviewModal } from './SheetExportPreviewModal.tsx';
+import { PlaceSearchPicker } from './PlaceSearchPicker.tsx';
 import {
   PATRIKA_BASE_HEIGHT,
   PATRIKA_BASE_WIDTH,
@@ -1682,6 +1683,23 @@ export function JatakaView({
                 : 'Only the Lagna chart is computed from Swiss Ephemeris (medium Rahu/Ketu) — your manual text fields stay untouched.'}
             </p>
           </div>
+          <PlaceSearchPicker
+            compact
+            lang={lang}
+            currentLat={state.autoInput.lat}
+            currentLon={state.autoInput.lon}
+            onSelect={(place) =>
+              setState((prev) => ({
+                ...prev,
+                autoInput: {
+                  ...prev.autoInput,
+                  lat: place.lat.toFixed(4),
+                  lon: place.lon.toFixed(4),
+                  tzOffsetHours: String(place.tzOffsetHours),
+                },
+              }))
+            }
+          />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
             <label className="block">
               <span className="block text-[11px] font-medium text-slate-600 mb-1">

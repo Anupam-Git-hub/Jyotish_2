@@ -84,8 +84,8 @@ export function PWAInstallButton({
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-base font-semibold text-slate-900 font-display-odia">
                   {lang === 'or'
-                    ? 'iPhone / iPad ରେ ଜ୍ୟୋତିଷ ଗଣନା ଇନ୍‌ଷ୍ଟଲ୍ କରନ୍ତୁ'
-                    : 'Install ଜ୍ୟୋତିଷ ଗଣନା on iPhone / iPad'}
+                    ? 'iPhone / iPad ରେ କୁଣ୍ଡଳୀ ଇନ୍‌ଷ୍ଟଲ୍ କରନ୍ତୁ'
+                    : 'Install କୁଣ୍ଡଳୀ on iPhone / iPad'}
                 </h3>
                 <button
                   type="button"

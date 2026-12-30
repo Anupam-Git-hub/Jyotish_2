@@ -21,11 +21,11 @@ import {
 import { computeSwissChart } from './shared/swissEngine.ts';
 import {
   AYANAMSA_OPTIONS,
-  CITY_PRESETS,
   RASHIS,
   UI_TEXT,
   type Language,
 } from './shared/i18n.ts';
+import { PlaceSearchPicker } from './components/PlaceSearchPicker.tsx';
 import { PurbaBharatiyaChart } from './components/PurbaBharatiyaChart.tsx';
 import { DataTable } from './components/DataTable.tsx';
 import { NavDrawer, type AppView } from './components/NavDrawer.tsx';
@@ -346,9 +346,14 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('workbench')}
-              className="text-[15px] sm:text-lg font-bold tracking-tight text-slate-900 font-display-odia truncate text-left min-w-0 cursor-pointer"
+              className="flex items-center gap-2 text-[15px] sm:text-lg font-bold tracking-tight text-slate-900 font-display-odia text-left min-w-0 cursor-pointer"
             >
-              {t.brand}
+              <img
+                src="/assets/aistudio/app_logo_1_c342b587.png"
+                alt={t.brand}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-[22%] object-cover shrink-0 shadow-xs"
+              />
+              <span className="truncate">{t.brand}</span>
             </button>
           </div>
 
@@ -643,35 +648,16 @@ export default function App() {
               </button>
             </div>
 
-            {/* Quick Location Presets */}
-            <div>
-              <span className="block text-xs font-medium text-slate-500 mb-2">
-                {t.cityPresetsLabel}
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {CITY_PRESETS.map((city) => {
-                  const isActive =
-                    Math.abs(Number(form.lat) - city.lat) < 0.01 &&
-                    Math.abs(Number(form.lon) - city.lon) < 0.01;
-                  return (
-                    <button
-                      key={city.id}
-                      type="button"
-                      onClick={() =>
-                        handleCitySelect(city.lat, city.lon, city.tzOffsetHours)
-                      }
-                      className={`px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? 'bg-orange-50 border-[#C2410C] text-[#9A3412] font-semibold'
-                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                      }`}
-                    >
-                      {lang === 'or' ? city.label.or : city.label.en}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* Birth Place Search (Offline list + Live online lookup) */}
+            <PlaceSearchPicker
+              lang={lang}
+              label={t.cityPresetsLabel}
+              currentLat={form.lat}
+              currentLon={form.lon}
+              onSelect={(place) =>
+                handleCitySelect(place.lat, place.lon, place.tzOffsetHours)
+              }
+            />
 
             {/* Date & Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

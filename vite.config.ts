@@ -13,8 +13,6 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
-          'icon.svg',
-          'icon-maskable.svg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -22,13 +20,13 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'ଜ୍ୟୋତିଷ ଗଣନା',
-          short_name: 'ଜ୍ୟୋତିଷ ଗଣନା',
+          name: 'କୁଣ୍ଡଳୀ',
+          short_name: 'କୁଣ୍ଡଳୀ',
           description:
             'Odia & English Purba Bharatiya Lagna Chart, Yoga & Mangalika analysis, single-page A4 Janma Patrika, and 5-level Vimshottari Dasha calculator.',
           lang: 'or',
-          theme_color: '#9A3412',
-          background_color: '#F6F7F9',
+          theme_color: '#0D1933',
+          background_color: '#0D1933',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
