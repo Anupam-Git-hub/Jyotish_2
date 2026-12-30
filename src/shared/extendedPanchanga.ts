@@ -93,6 +93,33 @@ export interface TopocentricComparison {
   dashaBalanceShiftDays: number;
 }
 
+export type ShivaVasaId =
+  | 'kailasa'
+  | 'gauri'
+  | 'vrishabha'
+  | 'sabha'
+  | 'bhojana'
+  | 'krida'
+  | 'shmashana';
+
+export interface ShivaVasaEntry {
+  id: ShivaVasaId;
+  tithiIndex: number; // 0..29
+  tithiNumber30: number; // 1..30
+  paksha: 'shukla' | 'krishna';
+  tithiNameEn: string;
+  tithiNameOr: string;
+  locationEn: string;
+  locationOr: string;
+  phalaEn: string;
+  phalaOr: string;
+  auspicious: boolean;
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
+}
+
 export interface ExtendedPanjikaReport {
   date: string;
   time: string;
@@ -111,6 +138,8 @@ export interface ExtendedPanjikaReport {
   nakshatra: TimedAnga;
   yoga: TimedAnga;
   karana: TimedAnga;
+  shivaVasa: ShivaVasaEntry;
+  nextShivaVasa: ShivaVasaEntry;
   muhurtas: MuhurtaWindow[];
   horaLordAtBirth: ClassicalGrahaId;
   avakahada: AvakahadaChakra;
@@ -213,6 +242,114 @@ function karanaIndexFromHalfTithi(halfIdx: number): number {
   if (halfIdx === 0) return 10;
   if (halfIdx >= 57) return halfIdx - 50; // 57->7, 58->8, 59->9
   return (halfIdx - 1) % 7;
+}
+
+/**
+ * Classical Rudrabhishekam Shiva Vasa table keyed by (2 * Tithi_30 + 5) % 7.
+ * Tithi_30 runs 1..15 (Shukla 1..Purnima) and 16..30 (Krishna 1..Amavasya).
+ */
+export const SHIVA_VASA_BY_REMAINDER: ReadonlyArray<{
+  rem: number;
+  id: ShivaVasaId;
+  locationEn: string;
+  locationOr: string;
+  phalaEn: string;
+  phalaOr: string;
+  auspicious: boolean;
+}> = [
+  {
+    rem: 0,
+    id: 'shmashana',
+    locationEn: 'Shmashana (Cremation Ground)',
+    locationOr: 'ଶ୍ମଶାନ ବାସ',
+    phalaEn: 'Severe distress (Avoid for Kamya Rudrabhishekam)',
+    phalaOr: 'ମୃତ୍ୟୁତୁଲ୍ୟ କଷ୍ଟ (କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ବର୍ଜ୍ୟ)',
+    auspicious: false,
+  },
+  {
+    rem: 1,
+    id: 'kailasa',
+    locationEn: 'Kailasa Parvata',
+    locationOr: 'କୈଳାସ ବାସ',
+    phalaEn: 'Supreme welfare & happiness (Highly Auspicious)',
+    phalaOr: 'ସୁଖ ଓ କଲ୍ୟାଣ (ଅତ୍ୟନ୍ତ ଶୁଭ)',
+    auspicious: true,
+  },
+  {
+    rem: 2,
+    id: 'gauri',
+    locationEn: 'Gauri Sannidhi (Beside Devi Parvati)',
+    locationOr: 'ଗୌରୀ ସନ୍ନିଧି',
+    phalaEn: 'Fortune, harmony & grace (Highly Auspicious)',
+    phalaOr: 'ସୁଖ-ସୌଭାଗ୍ୟ ପ୍ରଦାୟକ (ଅତ୍ୟନ୍ତ ଶୁଭ)',
+    auspicious: true,
+  },
+  {
+    rem: 3,
+    id: 'vrishabha',
+    locationEn: 'Vrishabharudha (Mounted on Nandi)',
+    locationOr: 'ବୃଷଭାରୂଢ଼',
+    phalaEn: 'Fulfillment of wishes & strength (Auspicious)',
+    phalaOr: 'ଅଭୀଷ୍ଟ ସିଦ୍ଧି (ଶୁଭ)',
+    auspicious: true,
+  },
+  {
+    rem: 4,
+    id: 'sabha',
+    locationEn: 'Sabha (Assembly of Devas)',
+    locationOr: 'ସଭା ବାସ',
+    phalaEn: 'Restlessness & sorrow (Avoid for Kamya Rudrabhishekam)',
+    phalaOr: 'ସନ୍ତାପ ଓ କ୍ଳେଶ (କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ବର୍ଜ୍ୟ)',
+    auspicious: false,
+  },
+  {
+    rem: 5,
+    id: 'bhojana',
+    locationEn: 'Bhojana (Partaking Meal)',
+    locationOr: 'ଭୋଜନ ବାସ',
+    phalaEn: 'Suffering & obstacle (Avoid for Kamya Rudrabhishekam)',
+    phalaOr: 'ପୀଡ଼ା ଓ ବାଧା (କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ବର୍ଜ୍ୟ)',
+    auspicious: false,
+  },
+  {
+    rem: 6,
+    id: 'krida',
+    locationEn: 'Krida (Pastime / Sport)',
+    locationOr: 'କ୍ରୀଡ଼ା ବାସ',
+    phalaEn: 'Hardship & difficulty (Avoid for Kamya Rudrabhishekam)',
+    phalaOr: 'କଷ୍ଟ ଓ ଦୁଃଖ (କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ବର୍ଜ୍ୟ)',
+    auspicious: false,
+  },
+];
+
+export function evaluateShivaVasa(
+  tithiIndex: number,
+  startDate: string,
+  startTime: string,
+  endDate: string,
+  endTime: string
+): ShivaVasaEntry {
+  const normIdx = ((tithiIndex % 30) + 30) % 30;
+  const tithiNumber30 = normIdx + 1;
+  const rem = (2 * tithiNumber30 + 5) % 7;
+  const spec = SHIVA_VASA_BY_REMAINDER[rem];
+  return {
+    id: spec.id,
+    tithiIndex: normIdx,
+    tithiNumber30,
+    paksha: normIdx < 15 ? 'shukla' : 'krishna',
+    tithiNameEn: TITHI_NAMES[normIdx].en,
+    tithiNameOr: TITHI_NAMES[normIdx].or,
+    locationEn: spec.locationEn,
+    locationOr: spec.locationOr,
+    phalaEn: spec.phalaEn,
+    phalaOr: spec.phalaOr,
+    auspicious: spec.auspicious,
+    startDate,
+    startTime,
+    endDate,
+    endTime,
+  };
 }
 
 // Classical Avakahada tables indexed by 0..26 Nakshatra
@@ -479,6 +616,8 @@ export async function computeExtendedPanjika(
   const tIdx = Math.floor(tVal / 12) % 30;
   const tStart = findCrossing(tithiAngle, jdSel, tIdx * 12, -1);
   const tEnd = findCrossing(tithiAngle, jdSel, ((tIdx + 1) % 30) * 12, 1);
+  const nextTIdx = (tIdx + 1) % 30;
+  const nextTEnd = findCrossing(tithiAngle, tEnd + 0.02, ((nextTIdx + 1) % 30) * 12, 1);
 
   // 3. Exact Nakshatra (Moon / 13°20')
   const nSpan = 360 / 27;
@@ -687,6 +826,20 @@ export async function computeExtendedPanjika(
       endDate: jdToLocal(kEnd, input.tzOffsetHours).date,
       endTime: jdToLocal(kEnd, input.tzOffsetHours).time,
     },
+    shivaVasa: evaluateShivaVasa(
+      tIdx,
+      jdToLocal(tStart, input.tzOffsetHours).date,
+      jdToLocal(tStart, input.tzOffsetHours).time,
+      jdToLocal(tEnd, input.tzOffsetHours).date,
+      jdToLocal(tEnd, input.tzOffsetHours).time
+    ),
+    nextShivaVasa: evaluateShivaVasa(
+      nextTIdx,
+      jdToLocal(tEnd, input.tzOffsetHours).date,
+      jdToLocal(tEnd, input.tzOffsetHours).time,
+      jdToLocal(nextTEnd, input.tzOffsetHours).date,
+      jdToLocal(nextTEnd, input.tzOffsetHours).time
+    ),
     muhurtas,
     horaLordAtBirth,
     avakahada,

@@ -41,6 +41,7 @@ import { VargasAndChalitView } from './components/VargasAndChalitView.tsx';
 import { StrengthsAndAVView } from './components/StrengthsAndAVView.tsx';
 import { ExtendedPanchangaView } from './components/ExtendedPanchangaView.tsx';
 import { TransitsAndDashasView } from './components/TransitsAndDashasView.tsx';
+import { GuidanceAndRemediesView } from './components/GuidanceAndRemediesView.tsx';
 import { KundaliMatchingView } from './components/KundaliMatchingView.tsx';
 import { PATRIKA_TEXT } from './shared/patrikaI18n.ts';
 import { loadPersonProfiles } from './shared/profiles.ts';
@@ -424,7 +425,9 @@ export default function App() {
                         ? lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ ଓ ମୁହୂର୍ତ୍ତ' : 'Panchanga & Muhurta'
                         : activeView === 'transits'
                           ? lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas'
-                          : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
+                          : activeView === 'guidance'
+                            ? lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies'
+                            : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
               </span>
             </nav>
           )}
@@ -485,6 +488,7 @@ export default function App() {
               { id: 'strengths', label: lang === 'or' ? 'ଷଡ଼ବଳ ଓ AV' : 'Shadbala & AV' },
               { id: 'panchanga', label: lang === 'or' ? 'ପଞ୍ଚାଙ୍ଗ' : 'Panchanga' },
               { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas' },
+              { id: 'guidance', label: lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies' },
               { id: 'matching', label: lang === 'or' ? 'ମେଳକ' : 'Matching' },
               { id: 'dasha', label: lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା' : 'Vimshottari' },
             ] as const).map((tab) => {
@@ -578,6 +582,15 @@ export default function App() {
             chart={chart}
             lang={lang}
             useOdiaDigits={useOdiaDigits}
+          />
+        )}
+
+        {activeView === 'guidance' && (
+          <GuidanceAndRemediesView
+            chart={chart}
+            lang={lang}
+            useOdiaDigits={useOdiaDigits}
+            nodeMode={nodeMode}
           />
         )}
 

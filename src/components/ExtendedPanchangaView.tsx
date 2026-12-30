@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { BODY_LABELS, NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
   computeExtendedPanjika,
+  SHIVA_VASA_BY_REMAINDER,
   type ExtendedPanjikaReport,
 } from '../shared/extendedPanchanga.ts';
 
@@ -242,6 +243,125 @@ export function ExtendedPanchangaView({ chart, lang, useOdiaDigits }: Props) {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Shiva Vasa for Rudrabhishekam */}
+      {report && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 font-display-odia">
+              {or ? 'ଶିବ ବାସ (ରୁଦ୍ରାଭିଷେକ ବିଚାର)' : 'Shiva Vasa for Rudrabhishekam'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {or
+                ? 'କାମ୍ୟ ରୁଦ୍ରାଭିଷେକ ପାଇଁ ତିଥି ଅନୁସାରେ ଶିବ ବାସ ନିରୂପଣ (କୈଳାସ, ଗୌରୀ ସନ୍ନିଧି ଓ ବୃଷଭାରୂଢ଼ ଶୁଭ; ଶିବରାତ୍ରି, ପ୍ରଦୋଷ, ଶ୍ରାବଣ ସୋମବାର ଓ ନିତ୍ୟ ପୂଜାରେ ବାସ ବିଚାର ଅନାବଶ୍ୟକ)।'
+                : 'Classical Shiva Vasa from lunar Tithi for desire-oriented (Kamya) Rudrabhishekam. Always permitted on Mondays, Pradosha, Shivaratri, and daily Nitya worship.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            {[
+              {
+                heading: or ? 'ବର୍ତ୍ତମାନ ତିଥିରେ ଶିବ ବାସ' : 'Current Tithi Shiva Vasa',
+                entry: report.shivaVasa,
+                isCurrent: true,
+              },
+              {
+                heading: or ? 'ପରବର୍ତ୍ତୀ ତିଥିରେ ପରିବର୍ତ୍ତନ' : 'Next Tithi Transition',
+                entry: report.nextShivaVasa,
+                isCurrent: false,
+              },
+            ].map(({ heading, entry, isCurrent }) => {
+              const pakshaLabel =
+                entry.paksha === 'shukla'
+                  ? or ? 'ଶୁକ୍ଳ' : 'Shukla'
+                  : or ? 'କୃଷ୍ଣ' : 'Krishna';
+              const tithiLabel = `${pakshaLabel} ${or ? entry.tithiNameOr : entry.tithiNameEn}`;
+              return (
+                <div
+                  key={heading}
+                  className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+                      <span>{heading}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-slate-700">{tithiLabel}</span>
+                    </div>
+                    <div className="text-lg font-bold text-slate-900 font-display-odia">
+                      {or ? entry.locationOr : entry.locationEn}
+                    </div>
+                    <div
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        entry.auspicious ? 'text-emerald-700' : 'text-rose-700'
+                      }`}
+                    >
+                      {entry.auspicious ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{or ? entry.phalaOr : entry.phalaEn}</span>
+                    </div>
+                  </div>
+                  <div className="border-t border-slate-100 pt-2.5 text-[11px] font-data text-slate-500 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {isCurrent
+                        ? or ? 'ଆରମ୍ଭ: ' : 'Starts: '
+                        : or ? 'ଆରମ୍ଭ ହେବ: ' : 'Begins: '}
+                      {d(`${entry.startDate} ${entry.startTime}`)}
+                    </span>
+                    <span>
+                      {or ? 'ଶେଷ: ' : 'Ends: '}
+                      {d(`${entry.endDate} ${entry.endTime}`)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+              {or ? 'ସପ୍ତ ଶିବ ବାସ ଫଳ ସୂଚୀ' : 'Seven Shiva Vasa States Reference'}
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="border-b border-slate-200 text-slate-500 bg-slate-50/50">
+                  <tr>
+                    <th className="py-2 px-3 font-medium">{or ? 'ବାସ ସ୍ଥାନ' : 'Location'}</th>
+                    <th className="py-2 px-3 font-medium">{or ? 'ଫଳ / ବିଧାନ' : 'Effect & Ruling'}</th>
+                    <th className="py-2 px-3 font-medium text-right">{or ? 'ଅନୁମତି' : 'Status'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {SHIVA_VASA_BY_REMAINDER.map((item) => {
+                    const active = item.id === report.shivaVasa.id;
+                    return (
+                      <tr key={item.id} className={active ? 'bg-orange-50/60' : ''}>
+                        <td className="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap font-display-odia">
+                          {or ? item.locationOr : item.locationEn}
+                        </td>
+                        <td className="py-2 px-3 text-slate-600">
+                          {or ? item.phalaOr : item.phalaEn}
+                        </td>
+                        <td
+                          className={`py-2 px-3 text-right font-semibold whitespace-nowrap ${
+                            item.auspicious ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {item.auspicious
+                            ? or ? 'ଶୁଭ (କର୍ତ୍ତବ୍ୟ)' : 'Auspicious'
+                            : or ? 'ବର୍ଜ୍ୟ' : 'Avoid'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       )}

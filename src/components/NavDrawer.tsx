@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import {
   Activity,
   BarChart3,
+  BookOpen,
   CalendarClock,
   Compass,
   FileText,
@@ -22,6 +23,7 @@ export type AppView =
   | 'strengths'
   | 'panchanga'
   | 'transits'
+  | 'guidance'
   | 'matching'
   | 'patrika'
   | 'jataka'
@@ -113,6 +115,14 @@ export function NavDrawer({
       title: or ? 'ଗୋଚର, ସାଢ଼େସାତୀ ଓ ଦଶା' : 'Transits & Extra Dashas',
       sub: or ? 'ବେଧ, କକ୍ଷ୍ୟା, ଯୋଗିନୀ, ଅଷ୍ଟୋତ୍ତରୀ, ଚର' : 'Vedha, Sade Sati, Yogini & Chara',
       icon: Activity,
+    },
+    {
+      id: 'guidance',
+      title: or ? 'ଫଳାଫଳ ଓ ଉପାୟ (ମନ୍ତ୍ର/ରତ୍ନ)' : 'Guidance & Remedies',
+      sub: or
+        ? 'କର୍ମ-ଜୀବନ ଫଳାଫଳ, ବୀଜମନ୍ତ୍ର, ରତ୍ନ, ଧାତୁ ଓ ଦାନ'
+        : 'Career & life reading, Bijamantra, Ratna, Dhatu & Dana',
+      icon: BookOpen,
     },
     {
       id: 'matching',
