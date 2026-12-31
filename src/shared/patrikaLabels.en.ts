@@ -50,7 +50,7 @@ export const PATRIKA_LABELS_EN = {
   phMotherName: "Mother's full name",
   phFatherName: "Father's full name",
   phAuspiciousName: 'e.g. K / Krishna',
-  phGender: 'e.g. Male / Female',
+  phGender: 'e.g. Son / Daughter',
   phShishuRishta: 'Write Shishu Rishta, infant affliction, or dosha notes here...',
   phRemedies: 'Write remedies, prayers, donations, gemstones, or mantra guidance here...',
   phGanaka: 'Astrologer / Ganaka name (optional)',

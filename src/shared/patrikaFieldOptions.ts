@@ -322,11 +322,6 @@ const DIBA_RATRI_OPTIONS: ReadonlyArray<FieldSelectOption> = [
   { valueOr: 'ରାତ୍ରି', valueEn: 'Night', labelOr: 'ରାତ୍ରି (ରାତି)', labelEn: 'Night (Ratri)' },
 ];
 
-const GENDER_OPTIONS: ReadonlyArray<FieldSelectOption> = [
-  { valueOr: 'ପୁରୁଷ', valueEn: 'Male', labelOr: 'ପୁରୁଷ', labelEn: 'Male' },
-  { valueOr: 'ସ୍ତ୍ରୀ', valueEn: 'Female', labelOr: 'ସ୍ତ୍ରୀ', labelEn: 'Female' },
-];
-
 const PUTRA_KANYA_OPTIONS: ReadonlyArray<FieldSelectOption> = [
   { valueOr: 'ପୁତ୍ର', valueEn: 'Son', labelOr: 'ପୁତ୍ର', labelEn: 'Son (Putra)' },
   { valueOr: 'କନ୍ୟା', valueEn: 'Daughter', labelOr: 'କନ୍ୟା', labelEn: 'Daughter (Kanya)' },
@@ -374,7 +369,7 @@ const PATRIKA_CONTROL_MAP: Record<string, FieldControlSpec> = {
   birthSamvatYear: { kind: 'select', groups: [{ options: VARNA_OPTIONS }] }, // ଜନ୍ମ ବର୍ଣ୍ଣ / Birth Varna
   birthMahadasha: { kind: 'select', groups: [{ options: MAHADASHA_LORD_OPTIONS }] },
   gotra: { kind: 'select', groups: [{ options: GARBHA_ORDER_OPTIONS }] }, // ଗର୍ଭ / Garbha order
-  gender: { kind: 'select', groups: [{ options: GENDER_OPTIONS }] }, // ଲିଙ୍ଗ / Gender
+  gender: { kind: 'select', groups: [{ options: PUTRA_KANYA_OPTIONS }] }, // ଲିଙ୍ଗ / Putra-Kanya
 };
 
 const JATAKA_CONTROL_MAP: Record<string, FieldControlSpec> = {
@@ -410,13 +405,7 @@ const JATAKA_CONTROL_MAP: Record<string, FieldControlSpec> = {
   dwadasamsha: { kind: 'select', groups: [{ options: SAPTAGRAHA_OPTIONS }] },
   trimsamsha: { kind: 'select', groups: [{ options: SAPTAGRAHA_OPTIONS }] },
   garbha: { kind: 'select', groups: [{ options: GARBHA_ORDER_OPTIONS }] },
-  putra_kanya: {
-    kind: 'select',
-    groups: [
-      { groupOr: 'ଲିଙ୍ଗ', groupEn: 'Gender', options: GENDER_OPTIONS },
-      { groupOr: 'ପୁତ୍ର / କନ୍ୟା', groupEn: 'Son / Daughter', options: PUTRA_KANYA_OPTIONS },
-    ],
-  },
+  putra_kanya: { kind: 'select', groups: [{ options: PUTRA_KANYA_OPTIONS }] },
   // Footer Auspicious & Ghataka Fields
   ghatabara: { kind: 'select', groups: [{ options: WEEKDAY_OPTIONS }] },
   ghata_nakshatra: { kind: 'select', groups: [{ options: NAKSHATRA_OPTIONS }] },
