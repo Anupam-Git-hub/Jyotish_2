@@ -48,6 +48,7 @@ import { MuhurtaCalendarView } from './components/MuhurtaCalendarView.tsx';
 import { KundaliMatchingView } from './components/KundaliMatchingView.tsx';
 import { TodayHomeView } from './components/TodayHomeView.tsx';
 import { MrutyuDoshaView } from './components/MrutyuDoshaView.tsx';
+import { AshubhaVarshaView } from './components/AshubhaVarshaView.tsx';
 import { PATRIKA_TEXT } from './shared/patrikaI18n.ts';
 import { loadPersonProfiles } from './shared/profiles.ts';
 import { computeVargaSign, type VargaId } from './shared/vargasAndConditions.ts';
@@ -329,7 +330,8 @@ export default function App() {
     | 'patrika_cat'
     | 'charts_cat'
     | 'panchanga_cat'
-    | 'guidance_cat';
+    | 'guidance_cat'
+    | 'ashubha_cat';
 
   const navCategories: ReadonlyArray<{
     id: NavCategoryId;
@@ -375,6 +377,13 @@ export default function App() {
         { id: 'guidance', label: lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies' },
         { id: 'matching', label: lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching' },
         { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଅତିରିକ୍ତ ଦଶା' : 'Transits & Dashas' },
+      ],
+    },
+    {
+      id: 'ashubha_cat',
+      label: lang === 'or' ? 'ଅଶୁଭ ବର୍ଷ (ନକ୍ଷତ୍ର)' : 'Inauspicious Years',
+      views: [
+        { id: 'ashubha', label: lang === 'or' ? 'ଅଶୁଭ ବର୍ଷ (ନକ୍ଷତ୍ର)' : 'Inauspicious Years' },
       ],
     },
   ];
@@ -512,11 +521,13 @@ export default function App() {
                             ? lang === 'or' ? 'ଶୁଭ ମୁହୂର୍ତ୍ତ କ୍ୟାଲେଣ୍ଡର' : 'Muhurta Calendar'
                             : activeView === 'mrutyu'
                               ? lang === 'or' ? 'ମୃତ୍ୟୁ ଓ ପୁଷ୍କର ଦୋଷ' : 'Mrutyu & Pushkara Dosha'
-                              : activeView === 'transits'
-                                ? lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas'
-                                : activeView === 'guidance'
-                                  ? lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies'
-                                  : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
+                              : activeView === 'ashubha'
+                                ? lang === 'or' ? 'ନକ୍ଷତ୍ର ଅନୁସାରେ ଅଶୁଭ ବର୍ଷ' : 'Inauspicious Years by Nakshatra'
+                                : activeView === 'transits'
+                                  ? lang === 'or' ? 'ଗୋଚର ଓ ଦଶା' : 'Transits & Dashas'
+                                  : activeView === 'guidance'
+                                    ? lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies'
+                                    : lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching'}
               </span>
             </nav>
           )}
@@ -537,6 +548,7 @@ export default function App() {
               activeView !== 'jataka' &&
               activeView !== 'muhurta' &&
               activeView !== 'mrutyu' &&
+              activeView !== 'ashubha' &&
               activeView !== 'matching' && (
               <button
                 type="button"
@@ -737,6 +749,14 @@ export default function App() {
         {activeView === 'matching' && (
           <KundaliMatchingView
             activeChart={chart}
+            lang={lang}
+            useOdiaDigits={useOdiaDigits}
+          />
+        )}
+
+        {activeView === 'ashubha' && (
+          <AshubhaVarshaView
+            chart={chart}
             lang={lang}
             useOdiaDigits={useOdiaDigits}
           />

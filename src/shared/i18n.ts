@@ -545,7 +545,7 @@ export const RASHIS: ReadonlyArray<{ or: string; en: string; shortOr: string; sh
 
 export const NAKSHATRAS: ReadonlyArray<{ or: string; en: string }> = [
   { or: 'ଅଶ୍ୱିନୀ', en: 'Ashwini' },
-  { or: 'ଭରଣୀ', en: 'Bharani' },
+  { or: 'ଦ୍ୱିଜା', en: 'Bharani' },
   { or: 'କୃତ୍ତିକା', en: 'Krittika' },
   { or: 'ରୋହିଣୀ', en: 'Rohini' },
   { or: 'ମୃଗଶିରା', en: 'Mrigashira' },

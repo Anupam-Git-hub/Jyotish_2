@@ -130,6 +130,7 @@ type ManualFieldKey =
   | 'birthSamvatYear'
   | 'birthMahadasha'
   | 'gotra'
+  | 'gender'
   | 'placeLabel'
   | 'motherName'
   | 'fatherName'
@@ -699,6 +700,7 @@ export function PersonPatrikaView({
     { key: 'birthSamvatYear', label: L.fieldBirthSamvatYear, placeholder: L.phBirthSamvatYear },
     { key: 'birthMahadasha', label: L.fieldBirthMahadasha, placeholder: L.phBirthMahadasha },
     { key: 'gotra', label: L.fieldGotra, placeholder: L.phGotra },
+    { key: 'gender', label: L.fieldGender, placeholder: L.phGender },
     { key: 'placeLabel', label: L.fieldBirthPlace, placeholder: L.phBirthPlace, fullWidth: true },
     { key: 'motherName', label: L.fieldMotherName, placeholder: L.phMotherName, fullWidth: true },
     { key: 'fatherName', label: L.fieldFatherName, placeholder: L.phFatherName, fullWidth: true },

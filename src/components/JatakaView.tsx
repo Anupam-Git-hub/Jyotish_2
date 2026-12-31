@@ -134,7 +134,7 @@ const PERSONAL_FIELDS: ReadonlyArray<FieldDef> = [
   { name: 'ratrimana', or: 'ରାତ୍ରିମାନ', en: 'Ratrimana' },
   { name: 'ahoratra', or: 'ଅହୋରାତ୍ର', en: 'Ahoratra' },
   { name: 'garbha', or: 'ଗର୍ଭ', en: 'Garbha' },
-  { name: 'putra_kanya', or: 'ପୁତ୍ର/କନ୍ୟା', en: 'Son/Daughter' },
+  { name: 'putra_kanya', or: 'ଲିଙ୍ଗ', en: 'Gender' },
 ];
 
 const FOOTER_FIELDS: ReadonlyArray<FieldDef> = [
@@ -2325,7 +2325,7 @@ export function JatakaView({
               </div>
             </header>
 
-        {/* Continuous Flowing Paragraph from ଜାତକଙ୍କ ନାମ to ପୁତ୍ର/କନ୍ୟା — auto-adjusted width per text content */}
+        {/* Continuous Flowing Paragraph from ଜାତକଙ୍କ ନାମ to ଲିଙ୍ଗ — auto-adjusted width per text content */}
         <section className="jataka-form-paragraph jataka-personal-paragraph">
           {PERSONAL_FIELDS.map((field) => (
             <span key={field.name} className="jataka-field-pair">

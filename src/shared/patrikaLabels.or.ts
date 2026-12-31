@@ -26,7 +26,7 @@ export const PATRIKA_LABELS_OR = {
   fieldMotherName: 'ମାତାଙ୍କ ନାମ',
   fieldFatherName: 'ପିତାଙ୍କ ନାମ',
   fieldAuspiciousName: 'ଶିଶୁର ଶୁଭନାମ (ଆଦ୍ୟାକ୍ଷର)',
-  fieldGender: 'ଶିଶୁ ଲିଙ୍ଗ',
+  fieldGender: 'ଲିଙ୍ଗ',
   fieldShishuRishta: 'ଶିଶୁ ରିଷ୍ଟ',
   fieldRemedies: 'ପ୍ରତିକାର',
   fieldGanaka: 'ଗଣକ (ନାମ / ସ୍ୱାକ୍ଷର)',

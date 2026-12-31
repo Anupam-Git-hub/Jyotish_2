@@ -262,6 +262,7 @@ export function JanmaPatrikaSheet({
     { label: L.fieldBirthSamvatYear, value: profile.birthSamvatYear }, // ଜନ୍ମ ବର୍ଣ୍ଣ / Birth Varna
     { label: L.fieldBirthMahadasha, value: profile.birthMahadasha },
     { label: L.fieldGotra, value: profile.gotra },
+    { label: L.fieldGender, value: profile.gender },
     { label: L.fieldBirthPlace, value: profile.placeLabel },
     { label: L.fieldMotherName, value: profile.motherName },
     { label: L.fieldFatherName, value: profile.fatherName },

@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarClock,
   CalendarDays,
+  CalendarRange,
   Compass,
   FileText,
   Grid2X2,
@@ -28,6 +29,7 @@ export type AppView =
   | 'panchanga'
   | 'muhurta'
   | 'mrutyu'
+  | 'ashubha'
   | 'transits'
   | 'guidance'
   | 'matching'
@@ -128,6 +130,14 @@ export function NavDrawer({
         ? 'ପୁଷ୍କର, ପଞ୍ଚକ ଓ ଶାନ୍ତି ପ୍ରତିକାର'
         : 'Death Panchaka, Pushkara & Pratikar',
       icon: ShieldAlert,
+    },
+    {
+      id: 'ashubha',
+      title: or ? 'ଅଶୁଭ ବର୍ଷ (ନକ୍ଷତ୍ର)' : 'Inauspicious Years',
+      sub: or
+        ? 'କେତୁ ପତାକୀ, କେତୁ କୁଣ୍ଡଳୀ ଓ ଗୁରୁ କୁଣ୍ଡଳୀ ଚକ୍ର'
+        : 'Ketu Pataki, Ketu & Guru Kundali Chakras',
+      icon: CalendarRange,
     },
     {
       id: 'guidance',

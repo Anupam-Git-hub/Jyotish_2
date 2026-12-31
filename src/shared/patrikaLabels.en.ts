@@ -26,7 +26,7 @@ export const PATRIKA_LABELS_EN = {
   fieldMotherName: "Mother's name",
   fieldFatherName: "Father's name",
   fieldAuspiciousName: "Child's auspicious name (starting letter)",
-  fieldGender: "Child's gender",
+  fieldGender: 'Gender',
   fieldShishuRishta: 'Shishu Rishta',
   fieldRemedies: 'Remedies',
   fieldGanaka: 'Ganaka (Name / Signature)',
