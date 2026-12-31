@@ -21,6 +21,7 @@ import {
 import { computeSwissChart } from './shared/swissEngine.ts';
 import {
   AYANAMSA_OPTIONS,
+  BODY_LABELS,
   RASHIS,
   UI_TEXT,
   type Language,
@@ -48,6 +49,22 @@ import { TodayHomeView } from './components/TodayHomeView.tsx';
 import { MrutyuDoshaView } from './components/MrutyuDoshaView.tsx';
 import { PATRIKA_TEXT } from './shared/patrikaI18n.ts';
 import { loadPersonProfiles } from './shared/profiles.ts';
+import { computeVargaSign, type VargaId } from './shared/vargasAndConditions.ts';
+import { SIGN_LORDS } from './shared/yogas.ts';
+
+const LAGNA_SHADVARGA_ITEMS: ReadonlyArray<{
+  id: VargaId;
+  code: string;
+  or: string;
+  en: string;
+}> = [
+  { id: 'D1', code: 'D-1', or: 'କ୍ଷେତ୍ର', en: 'Kshetra' },
+  { id: 'D2', code: 'D-2', or: 'ହୋରା', en: 'Hora' },
+  { id: 'D3', code: 'D-3', or: 'ଦ୍ରେକାଣ', en: 'Drekkana' },
+  { id: 'D9', code: 'D-9', or: 'ନବାଂଶ', en: 'Navamsa' },
+  { id: 'D12', code: 'D-12', or: 'ଦ୍ୱାଦଶାଂଶ', en: 'Dwadasamsa' },
+  { id: 'D30', code: 'D-30', or: 'ତ୍ରୀଶାଂଶ', en: 'Trimsamsha' },
+];
 
 interface FormState {
   date: string;
@@ -1158,6 +1175,71 @@ export default function App() {
                   <span>{t.emptyChart}</span>
                 )}
               </div>
+            )}
+            {/* Lagna Shadvarga Summary (Kshetra, Hora, Drekkana, Navamsa, Dwadasamsa, Trimsamsha) */}
+            {chart && (
+              <section
+                id="lagna-shadvarga"
+                aria-label={lang === 'or' ? 'ଲଗ୍ନ ଷଡ଼ବର୍ଗ' : 'Lagna Shadvarga'}
+                className="w-full max-w-[620px] bg-white border border-slate-200 rounded-md overflow-hidden"
+              >
+                <div className="px-3.5 py-2 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+                  <h3 className="text-xs font-semibold text-slate-900 font-display-odia">
+                    {lang === 'or' ? 'ଲଗ୍ନ ଷଡ଼ବର୍ଗ (ରାଶି ଓ ଅଧିପତି)' : 'Lagna Shadvarga (Sign & Lord)'}
+                  </h3>
+                  {uxMode === 'pro' && (
+                    <button
+                      type="button"
+                      onClick={() => navigateToView('vargas')}
+                      className="text-[11px] font-medium text-[#C2410C] hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      {lang === 'or' ? 'ସମସ୍ତ ବର୍ଗଚକ୍ର →' : 'All Vargas →'}
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-slate-200">
+                  {LAGNA_SHADVARGA_ITEMS.map((item) => {
+                    const signIdx = computeVargaSign(chart.lagna.siderealLon, item.id);
+                    const lordId = SIGN_LORDS[signIdx];
+                    const lordLabel =
+                      lang === 'or'
+                        ? BODY_LABELS[lordId].or.split(' ')[0]
+                        : BODY_LABELS[lordId].en.split(' ')[0];
+                    const rashiLabel =
+                      lang === 'or'
+                        ? RASHIS[signIdx].or
+                        : RASHIS[signIdx].en.split(' ')[0];
+                    const isPrimary = item.id === 'D1';
+                    return (
+                      <div key={item.id} className="bg-white px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-1 text-[11px] text-slate-500">
+                          <span className="font-display-odia truncate">
+                            {lang === 'or' ? item.or : item.en}
+                          </span>
+                          <span className="font-data tabular-nums text-[10px] text-slate-400 shrink-0">
+                            {d(item.code)}
+                          </span>
+                        </div>
+                        <div
+                          className={`mt-0.5 text-sm font-semibold font-display-odia leading-tight ${
+                            isPrimary ? 'text-[#C2410C]' : 'text-slate-900'
+                          }`}
+                        >
+                          {lordLabel}
+                        </div>
+                        <div className="text-[11px] text-slate-600 flex items-center gap-1 mt-0.5 truncate">
+                          <span>{rashiLabel}</span>
+                          {isPrimary && (
+                            <span className="font-data tabular-nums text-slate-500">
+                              · {d(formatDms(chart.lagna.degInSign))}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
             {/* Quick Workflow Links Below Main Chart */}
             {chart && (

@@ -38,6 +38,11 @@ import { ManualLagnaChart } from './ManualLagnaChart.tsx';
 import { JatakaRashiChakra } from './JatakaRashiChakra.tsx';
 import { SheetExportPreviewModal } from './SheetExportPreviewModal.tsx';
 import { PlaceSearchPicker } from './PlaceSearchPicker.tsx';
+import { VedicDateControl, VedicSelectControl } from './VedicSelectControl.tsx';
+import {
+  getJatakaFieldControl,
+  JATAKA_MAHADASHA_LORD_GROUPS,
+} from '../shared/patrikaFieldOptions.ts';
 import {
   PATRIKA_BASE_HEIGHT,
   PATRIKA_BASE_WIDTH,
@@ -1842,19 +1847,41 @@ export function JatakaView({
               {or ? 'ଜାତକଙ୍କ ବ୍ୟକ୍ତିଗତ ଓ ଜନ୍ମ ବିବରଣୀ' : 'Birth & Personal Details'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {PERSONAL_FIELDS.map((field) => (
-                <label key={field.name} className="block">
-                  <span className="block text-xs font-semibold text-[#991B1B] mb-1 font-display-odia">
-                    {or ? field.or : field.en}
-                  </span>
-                  <input
-                    type="text"
-                    value={getField(field.name)}
-                    onChange={(e) => setField(field.name, e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
-                  />
-                </label>
-              ))}
+              {PERSONAL_FIELDS.map((field) => {
+                const spec = getJatakaFieldControl(field.name);
+                const val = getField(field.name);
+                return (
+                  <label key={field.name} className="block">
+                    <span className="block text-xs font-semibold text-[#991B1B] mb-1 font-display-odia">
+                      {or ? field.or : field.en}
+                    </span>
+                    {spec?.kind === 'date' ? (
+                      <VedicDateControl
+                        value={val}
+                        onChange={(nextVal) => setField(field.name, nextVal)}
+                        lang={lang}
+                        useOdiaDigits={useOdiaDigits}
+                        className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm font-data tabular-nums bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
+                      />
+                    ) : spec?.kind === 'select' ? (
+                      <VedicSelectControl
+                        value={val}
+                        onChange={(nextVal) => setField(field.name, nextVal)}
+                        groups={spec.groups}
+                        lang={lang}
+                        className="w-full min-h-[40px] px-2.5 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => setField(field.name, e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
+                      />
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </section>
 
@@ -2098,13 +2125,14 @@ export function JatakaView({
                       <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
                         {d(i + 1)}.
                       </span>
-                      <input
-                        type="text"
+                      <VedicSelectControl
                         value={getField(lordKey)}
-                        onChange={(e) => setField(lordKey, e.target.value)}
+                        onChange={(val) => setField(lordKey, val)}
+                        groups={JATAKA_MAHADASHA_LORD_GROUPS}
+                        lang={lang}
                         placeholder={or ? 'ମହାଦଶା' : 'Lord'}
-                        aria-label={`${or ? 'ମହାଦଶା ଘର' : 'Mahadasha box'} ${d(i + 1)}`}
-                        className="w-full min-w-0 min-h-[38px] px-2.5 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
+                        ariaLabel={`${or ? 'ମହାଦଶା ଘର' : 'Mahadasha box'} ${d(i + 1)}`}
+                        className="w-full min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
                       />
                     </label>
                     <div
@@ -2151,13 +2179,16 @@ export function JatakaView({
                         <span className="text-xs font-bold text-[#991B1B] whitespace-nowrap">
                           {or ? 'ତା :' : 'Date :'}
                         </span>
-                        <input
-                          type="text"
-                          value={getField(dateKey)}
-                          onChange={(e) => setField(dateKey, e.target.value)}
-                          aria-label={`${or ? 'ତାରିଖ ଅନୁଯାୟୀ ମହାଦଶା' : 'Date-wise Mahadasha'} ${d(i + 1)}`}
-                          className="flex-1 min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-sm bg-white border border-orange-200 rounded"
-                        />
+                        <div className="flex-1 min-w-0">
+                          <VedicDateControl
+                            value={getField(dateKey)}
+                            onChange={(val) => setField(dateKey, val)}
+                            lang={lang}
+                            useOdiaDigits={useOdiaDigits}
+                            ariaLabel={`${or ? 'ତାରିଖ ଅନୁଯାୟୀ ମହାଦଶା' : 'Date-wise Mahadasha'} ${d(i + 1)}`}
+                            className="w-full min-w-0 min-h-[38px] px-2 py-1 text-base sm:text-xs font-data tabular-nums bg-white border border-orange-200 rounded"
+                          />
+                        </div>
                       </label>
                     </div>
                   </div>
@@ -2172,19 +2203,33 @@ export function JatakaView({
               {or ? 'ଶୁଭ-ଅଶୁଭ ବିବରଣୀ ଓ ଗଣକ' : 'Auspicious Details & Ganaka'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {FOOTER_FIELDS.map((field) => (
-                <label key={field.name} className="block">
-                  <span className="block text-xs font-semibold text-[#991B1B] mb-1 font-display-odia">
-                    {or ? field.or : field.en}
-                  </span>
-                  <input
-                    type="text"
-                    value={getField(field.name)}
-                    onChange={(e) => setField(field.name, e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
-                  />
-                </label>
-              ))}
+              {FOOTER_FIELDS.map((field) => {
+                const spec = getJatakaFieldControl(field.name);
+                const val = getField(field.name);
+                return (
+                  <label key={field.name} className="block">
+                    <span className="block text-xs font-semibold text-[#991B1B] mb-1 font-display-odia">
+                      {or ? field.or : field.en}
+                    </span>
+                    {spec?.kind === 'select' ? (
+                      <VedicSelectControl
+                        value={val}
+                        onChange={(nextVal) => setField(field.name, nextVal)}
+                        groups={spec.groups}
+                        lang={lang}
+                        className="w-full min-h-[40px] px-2.5 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => setField(field.name, e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-1.5 text-base sm:text-sm bg-[#FFFDF5] border border-orange-200 rounded-md focus:border-[#B91C1C] outline-none"
+                      />
+                    )}
+                  </label>
+                );
+              })}
               <label className="block">
                 <span className="block text-xs font-semibold text-[#991B1B] mb-1 font-display-odia">
                   {or ? 'ସ୍ଥାନ / ତାରିଖ' : 'Place / Date'}

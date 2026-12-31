@@ -34,6 +34,8 @@ import {
   type Language,
 } from '../shared/i18n.ts';
 import { PlaceSearchPicker } from './PlaceSearchPicker.tsx';
+import { VedicDateControl, VedicSelectControl } from './VedicSelectControl.tsx';
+import { getPatrikaFieldControl } from '../shared/patrikaFieldOptions.ts';
 import { PATRIKA_LABELS_OR } from '../shared/patrikaLabels.or.ts';
 import { PATRIKA_LABELS_EN } from '../shared/patrikaLabels.en.ts';
 import {
@@ -884,32 +886,57 @@ export function PersonPatrikaView({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {manualFields.map((field) => (
-                <div
-                  key={field.key}
-                  className={field.fullWidth ? 'sm:col-span-2' : ''}
-                >
-                  <label
-                    htmlFor={`manual-${field.key}`}
-                    className="block text-xs font-medium text-slate-700 mb-1 font-display-odia"
+              {manualFields.map((field) => {
+                const spec = getPatrikaFieldControl(field.key);
+                const fieldVal = profile[field.key];
+                const setFieldVal = (nextVal: string) =>
+                  setProfile((prev) => ({
+                    ...prev,
+                    [field.key]: nextVal,
+                  }));
+
+                return (
+                  <div
+                    key={field.key}
+                    className={field.fullWidth ? 'sm:col-span-2' : ''}
                   >
-                    {field.label}
-                  </label>
-                  <input
-                    id={`manual-${field.key}`}
-                    type="text"
-                    value={profile[field.key]}
-                    onChange={(e) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        [field.key]: e.target.value,
-                      }))
-                    }
-                    placeholder={field.placeholder}
-                    className="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-[#C2410C]"
-                  />
-                </div>
-              ))}
+                    <label
+                      htmlFor={`manual-${field.key}`}
+                      className="block text-xs font-medium text-slate-700 mb-1 font-display-odia"
+                    >
+                      {field.label}
+                    </label>
+                    {spec?.kind === 'date' ? (
+                      <VedicDateControl
+                        id={`manual-${field.key}`}
+                        value={fieldVal}
+                        onChange={setFieldVal}
+                        lang={lang}
+                        useOdiaDigits={useOdiaDigits}
+                        className="w-full min-h-[38px] px-2.5 py-1.5 text-sm font-data tabular-nums bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                      />
+                    ) : spec?.kind === 'select' ? (
+                      <VedicSelectControl
+                        id={`manual-${field.key}`}
+                        value={fieldVal}
+                        onChange={setFieldVal}
+                        groups={spec.groups}
+                        lang={lang}
+                        className="w-full min-h-[38px] px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                      />
+                    ) : (
+                      <input
+                        id={`manual-${field.key}`}
+                        type="text"
+                        value={fieldVal}
+                        onChange={(e) => setFieldVal(e.target.value)}
+                        placeholder={field.placeholder}
+                        className="w-full min-h-[38px] px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                      />
+                    )}
+                  </div>
+                );
+              })}
 
               {/* Shishu Rishta (First Bottom Auto-Resizing Box) */}
               <div className="sm:col-span-2 pt-1">
