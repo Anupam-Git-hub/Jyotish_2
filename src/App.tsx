@@ -29,12 +29,13 @@ import {
 import { PlaceSearchPicker } from './components/PlaceSearchPicker.tsx';
 import { PurbaBharatiyaChart } from './components/PurbaBharatiyaChart.tsx';
 import { DataTable } from './components/DataTable.tsx';
-import { NavDrawer, type AppView, type UxMode } from './components/NavDrawer.tsx';
+import { NavDrawer, type AppView } from './components/NavDrawer.tsx';
 import { SettingsModal } from './components/SettingsModal.tsx';
 import { PersonPatrikaView } from './components/PersonPatrikaView.tsx';
 import { JatakaView } from './components/JatakaView.tsx';
 import { VimshottariDashaView } from './components/VimshottariDashaView.tsx';
 import { PanjikaDayStrip } from './components/PanjikaDayStrip.tsx';
+import { GandaMulaSection } from './components/GandaMulaSection.tsx';
 import { YogaDetailsSection } from './components/YogaDetailsSection.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
@@ -134,10 +135,6 @@ export default function App() {
   const [showHouseNumbers, setShowHouseNumbers] = useState<boolean>(() =>
     readSavedSetting<boolean>('jyotish_house_numbers', true)
   );
-  const [uxMode, setUxMode] = useState<UxMode>(() => {
-    const saved = readSavedSetting<string>('jyotish_ux_mode', 'easy');
-    return saved === 'pro' ? 'pro' : 'easy';
-  });
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [selectedBodyId, setSelectedBodyId] = useState<BodyId | null>(null);
   const [selectedYogaId, setSelectedYogaId] = useState<string | null>(null);
@@ -167,12 +164,11 @@ export default function App() {
       window.localStorage.setItem('jyotish_odia_digits', JSON.stringify(useOdiaDigits));
       window.localStorage.setItem('jyotish_node_mode', JSON.stringify(nodeMode));
       window.localStorage.setItem('jyotish_house_numbers', JSON.stringify(showHouseNumbers));
-      window.localStorage.setItem('jyotish_ux_mode', JSON.stringify(uxMode));
       window.localStorage.setItem('jyotish_defaults_v', DEFAULTS_VERSION);
     } catch {
       // Ignore storage quota errors
     }
-  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers, uxMode]);
+  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers]);
 
   const [chart, setChart] = useState<ChartResponse | null>(null);
   const [isBusy, setIsBusy] = useState<boolean>(false);
@@ -323,29 +319,10 @@ export default function App() {
 
   const activeAyanamsaMeta = AYANAMSA_OPTIONS.find((a) => a.id === form.ayanamsa);
 
-  const PRO_ONLY_VIEWS = new Set<AppView>(['vargas', 'strengths', 'transits', 'dasha']);
-
   const navigateToView = useCallback((view: AppView) => {
-    if (PRO_ONLY_VIEWS.has(view)) {
-      setUxMode('pro');
-    }
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
-
-  const handleChangeUxMode = useCallback(
-    (nextMode: UxMode) => {
-      setUxMode(nextMode);
-      if (nextMode === 'easy') {
-        if (activeView === 'vargas' || activeView === 'strengths' || activeView === 'dasha') {
-          setActiveView('workbench');
-        } else if (activeView === 'transits') {
-          setActiveView('guidance');
-        }
-      }
-    },
-    [activeView]
-  );
 
   type NavCategoryId =
     | 'today_cat'
@@ -357,7 +334,7 @@ export default function App() {
   const navCategories: ReadonlyArray<{
     id: NavCategoryId;
     label: string;
-    views: ReadonlyArray<{ id: AppView; label: string; proOnly?: boolean }>;
+    views: ReadonlyArray<{ id: AppView; label: string }>;
   }> = [
     {
       id: 'today_cat',
@@ -377,9 +354,9 @@ export default function App() {
       label: lang === 'or' ? 'ଲଗ୍ନ ଓ ବଳ' : 'Charts & Strengths',
       views: [
         { id: 'workbench', label: lang === 'or' ? 'ଲଗ୍ନ ଚକ୍ର' : 'Lagna Chart' },
-        { id: 'vargas', label: lang === 'or' ? 'ବର୍ଗ ଓ ଭାବ' : 'Vargas & Bhava', proOnly: true },
-        { id: 'strengths', label: lang === 'or' ? 'ଷଡ଼ବଳ ଓ AV' : 'Shadbala & AV', proOnly: true },
-        { id: 'dasha', label: lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା' : 'Vimshottari', proOnly: true },
+        { id: 'vargas', label: lang === 'or' ? 'ବର୍ଗ ଓ ଭାବ' : 'Vargas & Bhava' },
+        { id: 'strengths', label: lang === 'or' ? 'ଷଡ଼ବଳ ଓ AV' : 'Shadbala & AV' },
+        { id: 'dasha', label: lang === 'or' ? 'ବିଂଶୋତ୍ତରୀ ଦଶା' : 'Vimshottari' },
       ],
     },
     {
@@ -397,7 +374,7 @@ export default function App() {
       views: [
         { id: 'guidance', label: lang === 'or' ? 'ଫଳାଫଳ ଓ ଉପାୟ' : 'Guidance & Remedies' },
         { id: 'matching', label: lang === 'or' ? 'ବିବାହ ମେଳକ' : 'Kundali Matching' },
-        { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଅତିରିକ୍ତ ଦଶା' : 'Transits & Dashas', proOnly: true },
+        { id: 'transits', label: lang === 'or' ? 'ଗୋଚର ଓ ଅତିରିକ୍ତ ଦଶା' : 'Transits & Dashas' },
       ],
     },
   ];
@@ -405,9 +382,7 @@ export default function App() {
   const activeCategory =
     navCategories.find((cat) => cat.views.some((v) => v.id === activeView)) ??
     navCategories[0];
-  const visibleSubTabs = activeCategory.views.filter(
-    (v) => uxMode === 'pro' || !v.proOnly
-  );
+  const visibleSubTabs = activeCategory.views;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] print:min-h-0 print:block print:bg-white">
@@ -432,14 +407,11 @@ export default function App() {
         onChangeNodeMode={setNodeMode}
         showHouseNumbers={showHouseNumbers}
         onToggleHouseNumbers={() => setShowHouseNumbers((v) => !v)}
-        uxMode={uxMode}
-        onChangeUxMode={handleChangeUxMode}
         onResetDefaults={() => {
           setLang('or');
           setUseOdiaDigits(true);
           setNodeMode('mean');
           setShowHouseNumbers(true);
-          handleChangeUxMode('easy');
         }}
       />
 
@@ -489,14 +461,12 @@ export default function App() {
               >
                 {lang === 'or' ? 'ଯୋଗ' : 'Yogas'}
               </a>
-              {uxMode === 'pro' && (
-                <a
-                  href="#parameters"
-                  className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-                >
-                  {t.navAstro}
-                </a>
-              )}
+              <a
+                href="#parameters"
+                className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+              >
+                {t.navAstro}
+              </a>
               <a
                 href="#methodology"
                 className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
@@ -600,7 +570,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Grouped 5-Category Navigation Bar + Easy/Pro Mode Switch + Sub-Tabs */}
+      {/* Grouped 5-Category Navigation Bar + Sub-Tabs */}
       <div className="no-print bg-white border-b border-slate-200">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -625,31 +595,6 @@ export default function App() {
                   </button>
                 );
               })}
-            </div>
-
-            <div className="inline-flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0">
-              <button
-                type="button"
-                onClick={() => handleChangeUxMode('easy')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                  uxMode === 'easy'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                {lang === 'or' ? 'ସହଜ ମୋଡ୍' : 'Easy'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleChangeUxMode('pro')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                  uxMode === 'pro'
-                    ? 'bg-white text-[#C2410C] shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                {lang === 'or' ? 'ପ୍ରୋ ମୋଡ୍' : 'Pro'}
-              </button>
             </div>
           </div>
 
@@ -1187,15 +1132,13 @@ export default function App() {
                   <h3 className="text-xs font-semibold text-slate-900 font-display-odia">
                     {lang === 'or' ? 'ଲଗ୍ନ ଷଡ଼ବର୍ଗ (ରାଶି ଓ ଅଧିପତି)' : 'Lagna Shadvarga (Sign & Lord)'}
                   </h3>
-                  {uxMode === 'pro' && (
-                    <button
-                      type="button"
-                      onClick={() => navigateToView('vargas')}
-                      className="text-[11px] font-medium text-[#C2410C] hover:underline cursor-pointer whitespace-nowrap"
-                    >
-                      {lang === 'or' ? 'ସମସ୍ତ ବର୍ଗଚକ୍ର →' : 'All Vargas →'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => navigateToView('vargas')}
+                    className="text-[11px] font-medium text-[#C2410C] hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    {lang === 'or' ? 'ସମସ୍ତ ବର୍ଗଚକ୍ର →' : 'All Vargas →'}
+                  </button>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-slate-200">
                   {LAGNA_SHADVARGA_ITEMS.map((item) => {
@@ -1288,8 +1231,21 @@ export default function App() {
           }}
         />
 
-        {/* Full-Width Astronomical Reference Summary Strip (Pro Mode) */}
-        {chart && uxMode === 'pro' && (
+        {/* Ganda Mula, Abhukta Mula, Tithi & Lagna Gandanta Analyzer */}
+        <GandaMulaSection
+          date={form.date}
+          time={form.time}
+          tzOffsetHours={Number(form.tzOffsetHours)}
+          lat={Number(form.lat)}
+          lon={Number(form.lon)}
+          ayanamsa={form.ayanamsa}
+          customOffsetArcmin={form.customOffsetArcmin}
+          lang={lang}
+          useOdiaDigits={useOdiaDigits}
+        />
+
+        {/* Full-Width Astronomical Reference Summary Strip */}
+        {chart && (
           <section id="parameters" className="w-full">
             <h2 className="text-lg font-semibold text-slate-900 font-display-odia mb-3">
               {t.astroSummaryTitle}

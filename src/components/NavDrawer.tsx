@@ -20,8 +20,6 @@ import { PATRIKA_TEXT } from '../shared/patrikaI18n.ts';
 import { localizeDigits } from '../shared/astronomy.ts';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 
-export type UxMode = 'easy' | 'pro';
-
 export type AppView =
   | 'today'
   | 'workbench'
