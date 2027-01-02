@@ -134,13 +134,7 @@ export function GandaMulaSection({
         })
         .catch((e) => {
           if (!cancelled) {
-            setErr(
-              e instanceof Error
-                ? e.message
-                : or
-                  ? 'ଗଣ୍ଡମୂଳ ଗଣନା ସମ୍ଭବ ହେଲା ନାହିଁ।'
-                  : 'Unable to compute Ganda Mula & Gandanta.'
-            );
+            setErr(e instanceof Error ? e.message : '__COMPUTE_FAILED__');
           }
         })
         .finally(() => {
@@ -152,7 +146,7 @@ export function GandaMulaSection({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [date, time, tzOffsetHours, lat, lon, ayanamsa, customOffsetDeg, or]);
+  }, [date, time, tzOffsetHours, lat, lon, ayanamsa, customOffsetDeg]);
 
   const verdict = report ? getEffectiveSeverity(report, abhuktaVariant) : null;
   const activeAbhuktaMeta =
@@ -242,7 +236,13 @@ export function GandaMulaSection({
       {err && (
         <div role="alert" className="px-4 py-3 text-xs text-red-800 bg-red-50 border-b border-red-200 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
-          <span>{err}</span>
+          <span>
+            {err === '__COMPUTE_FAILED__'
+              ? or
+                ? 'ଗଣ୍ଡମୂଳ ଗଣନା ସମ୍ଭବ ହେଲା ନାହିଁ।'
+                : 'Unable to compute Ganda Mula & Gandanta.'
+              : err}
+          </span>
         </div>
       )}
 

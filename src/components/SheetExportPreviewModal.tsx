@@ -7,6 +7,7 @@ import {
   Share2,
   X,
 } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import type { Language } from '../shared/i18n.ts';
 
 interface SheetExportPreviewModalProps {
@@ -115,11 +116,11 @@ export function SheetExportPreviewModal({
         {/* Scrollable Sheet Image Preview */}
         <div className="flex-1 overflow-auto bg-slate-200/80 p-3 sm:p-6 flex items-start justify-center min-h-[240px] [-webkit-overflow-scrolling:touch]">
           {loading || !previewDataUrl ? (
-            <div className="my-auto flex flex-col items-center gap-2.5 text-slate-700 py-14">
-              <Loader2 className="w-7 h-7 animate-spin text-[#B91C1C]" />
-              <span className="text-xs font-medium">
-                {or ? 'ପ୍ରିଭ୍ୟୁ ପ୍ରସ୍ତୁତ ହେଉଛି...' : 'Rendering preview...'}
-              </span>
+            <div className="my-auto py-14 flex items-center justify-center">
+              <OrbitLoader
+                size="lg"
+                label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading preview...'}
+              />
             </div>
           ) : (
             <img

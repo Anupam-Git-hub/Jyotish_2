@@ -8,11 +8,11 @@ import {
   Compass,
   FileText,
   HeartHandshake,
-  Loader2,
   ScrollText,
   SunMedium,
   XCircle,
 } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
@@ -241,10 +241,11 @@ export function TodayHomeView({
             />
           </div>
           {loading && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 pb-2 shrink-0">
-              <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
-              <span>{or ? 'ଅପଡେଟ୍...' : 'Updating...'}</span>
-            </div>
+            <OrbitLoader
+              size="sm"
+              label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'}
+              className="pb-1.5 shrink-0"
+            />
           )}
         </div>
       </section>

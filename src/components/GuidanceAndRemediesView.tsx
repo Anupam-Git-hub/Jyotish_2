@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, Copy, Loader2, AlertTriangle, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, Copy, AlertTriangle, XCircle } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import {
   localizeDigits,
   type ChartResponse,
@@ -169,10 +170,7 @@ export function GuidanceAndRemediesView({
             </h1>
           </div>
           {loading && (
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
-              <span>{or ? 'ବିଶ୍ଳେଷଣ ଚାଲିଛି...' : 'Analyzing chart...'}</span>
-            </div>
+            <OrbitLoader size="sm" label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'} />
           )}
         </div>
 
@@ -556,9 +554,11 @@ export function GuidanceAndRemediesView({
 
               <div className="p-4 space-y-3 text-xs">
                 {alignmentLoading && !dailyAlignment ? (
-                  <div className="flex items-center gap-2 text-slate-500 py-4">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
-                    <span>{or ? 'ଗଣନା ଚାଲିଛି...' : 'Calculating transit alignment...'}</span>
+                  <div className="py-4 flex justify-center">
+                    <OrbitLoader
+                      size="sm"
+                      label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'}
+                    />
                   </div>
                 ) : dailyAlignment ? (
                   <>

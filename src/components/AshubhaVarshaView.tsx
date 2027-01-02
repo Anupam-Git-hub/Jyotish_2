@@ -64,7 +64,12 @@ export function AshubhaVarshaView({
 
   const activeNakInfo = NAKSHATRAS.find((n) => n.number === selectedNak) ?? NAKSHATRAS[0];
 
-  const renderGrahaCell = (g: GrahaMeta, colMatchCount: number, isAgeCol: boolean) => {
+  const renderGrahaCell = (
+    key: number,
+    g: GrahaMeta,
+    colMatchCount: number,
+    isAgeCol: boolean
+  ) => {
     const title = or
       ? `${ODIA_FULL_GRAHA[g.id]} (${g.english})`
       : `${g.english} (${ODIA_FULL_GRAHA[g.id]})`;
@@ -79,6 +84,7 @@ export function AshubhaVarshaView({
           : 'bg-white text-slate-900 font-medium';
     return (
       <td
+        key={key}
         title={title}
         className={`py-2 px-1.5 text-center border border-slate-200 text-sm whitespace-nowrap ${tone}`}
       >
@@ -316,11 +322,7 @@ export function AshubhaVarshaView({
                         const isAge =
                           parsedAge === block.topNumbers[colIdx] ||
                           parsedAge === block.bottomNumbers[colIdx];
-                        return (
-                          <FragmentCell key={colIdx}>
-                            {renderGrahaCell(g, matchCount, isAge)}
-                          </FragmentCell>
-                        );
+                        return renderGrahaCell(colIdx, g, matchCount, isAge);
                       })}
                     </tr>
 
@@ -337,11 +339,7 @@ export function AshubhaVarshaView({
                         const isAge =
                           parsedAge === block.topNumbers[colIdx] ||
                           parsedAge === block.bottomNumbers[colIdx];
-                        return (
-                          <FragmentCell key={colIdx}>
-                            {renderGrahaCell(g, matchCount, isAge)}
-                          </FragmentCell>
-                        );
+                        return renderGrahaCell(colIdx, g, matchCount, isAge);
                       })}
                     </tr>
 
@@ -358,11 +356,7 @@ export function AshubhaVarshaView({
                         const isAge =
                           parsedAge === block.topNumbers[colIdx] ||
                           parsedAge === block.bottomNumbers[colIdx];
-                        return (
-                          <FragmentCell key={colIdx}>
-                            {renderGrahaCell(g, matchCount, isAge)}
-                          </FragmentCell>
-                        );
+                        return renderGrahaCell(colIdx, g, matchCount, isAge);
                       })}
                     </tr>
 
@@ -504,8 +498,4 @@ export function AshubhaVarshaView({
       </section>
     </div>
   );
-}
-
-function FragmentCell({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
 }

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { toJpeg } from 'html-to-image';
-import { jsPDF } from 'jspdf';
 import {
   AlertTriangle,
+  Compass,
   Eye,
   FileDown,
   FolderOpen,
@@ -18,7 +17,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { localizeDigits, type AyanamsaId } from '../shared/astronomy.ts';
+import { localizeDigits, type AyanamsaId, type ChartResponse } from '../shared/astronomy.ts';
+import { buildAutoFillFromChart } from '../shared/chartAutoFill.ts';
 import { RASHIS, type Language } from '../shared/i18n.ts';
 import {
   createEmptyManualChart,
@@ -739,12 +739,16 @@ interface JatakaViewProps {
   lang: Language;
   useOdiaDigits: boolean;
   showHouseNumbers: boolean;
+  allowAutoFillFromChart?: boolean;
+  activeChart?: ChartResponse | null;
 }
 
 export function JatakaView({
   lang,
   useOdiaDigits,
   showHouseNumbers,
+  allowAutoFillFromChart = false,
+  activeChart = null,
 }: JatakaViewProps) {
   const or = lang === 'or';
   const d = (val: string | number) => localizeDigits(val, useOdiaDigits);
@@ -757,12 +761,22 @@ export function JatakaView({
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [savedPanelOpen, setSavedPanelOpen] = useState<boolean>(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState<boolean>(false);
-  const [editSurfaceMode, setEditSurfaceMode] = useState<'sheet' | 'form'>('sheet');
+  const [editSurfaceMode, setEditSurfaceMode] = useState<'sheet' | 'form'>(() => {
+    if (typeof window === 'undefined') return 'sheet';
+    const ua = window.navigator?.userAgent?.toLowerCase() ?? '';
+    const isAndroid = /android/.test(ua);
+    const isSmallTouchScreen =
+      window.innerWidth < 768 &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    return isAndroid || isSmallTouchScreen ? 'form' : 'sheet';
+  });
   const [sheetCompact, setSheetCompact] = useState<boolean>(false);
   const [sheetOverflow, setSheetOverflow] = useState<boolean>(false);
   const [activeBoxIndex, setActiveBoxIndex] = useState<number | null>(null);
   const [editingCenter, setEditingCenter] = useState<boolean>(false);
   const [computingChart, setComputingChart] = useState<boolean>(false);
+  const [autoFilling, setAutoFilling] = useState<boolean>(false);
   const [exportState, setExportState] = useState<'idle' | 'pdf' | 'jpg' | 'share'>('idle');
   const [colorMode, setColorMode] = useState<'color' | 'bw'>('color');
   const [exportCapture, setExportCapture] = useState<boolean>(false);
@@ -841,18 +855,36 @@ export function JatakaView({
 
   const handleTogglePlanetInBox = (rashiIdx: number, pid: ManualPlanetId) => {
     setState((prev) => {
-      const current = prev.manualChart.planetsByRashi[rashiIdx] ?? [];
-      const next = current.includes(pid)
-        ? current.filter((p) => p !== pid)
-        : [...current, pid];
+      const nextPlanets: Record<number, ManualPlanetId[]> = {
+        ...prev.manualChart.planetsByRashi,
+      };
+      const nextCustom = { ...prev.manualChart.customTextByRashi };
+      // Clear custom text override for this box when toggling structured planet chips
+      delete nextCustom[rashiIdx];
+
+      const current = nextPlanets[rashiIdx] ?? [];
+      if (current.includes(pid)) {
+        const filtered = current.filter((p) => p !== pid);
+        if (filtered.length > 0) nextPlanets[rashiIdx] = filtered;
+        else delete nextPlanets[rashiIdx];
+      } else {
+        // Move planet from any previous Rashi so each planet appears once in the chart
+        for (let i = 0; i < 12; i++) {
+          if (i !== rashiIdx && nextPlanets[i]?.includes(pid)) {
+            const rem = nextPlanets[i].filter((p) => p !== pid);
+            if (rem.length > 0) nextPlanets[i] = rem;
+            else delete nextPlanets[i];
+          }
+        }
+        nextPlanets[rashiIdx] = [...current, pid];
+      }
+
       return {
         ...prev,
         manualChart: {
           ...prev.manualChart,
-          planetsByRashi: {
-            ...prev.manualChart.planetsByRashi,
-            [rashiIdx]: next,
-          },
+          planetsByRashi: nextPlanets,
+          customTextByRashi: nextCustom,
         },
       };
     });
@@ -1025,6 +1057,7 @@ export function JatakaView({
     const tzNum = Number(target.tzOffsetHours);
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(target.date) ||
+      !/^\d{2}:\d{2}(:\d{2})?$/.test(target.time) ||
       !Number.isFinite(latNum) ||
       !Number.isFinite(lonNum) ||
       !Number.isFinite(tzNum) ||
@@ -1124,6 +1157,56 @@ export function JatakaView({
     }
   };
 
+  const handleAutoFillFromActiveChart = async () => {
+    if (!activeChart) {
+      setStatusMsg({
+        kind: 'err',
+        text: or
+          ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଟ୍ୟାବ୍‌ରେ ଚକ୍ର ତିଆରି କରନ୍ତୁ।'
+          : 'Please generate a Lagna Chart first.',
+      });
+      return;
+    }
+    setAutoFilling(true);
+    setStatusMsg(null);
+    try {
+      const payload = await buildAutoFillFromChart(activeChart, lang, useOdiaDigits);
+      setState((prev) => ({
+        ...prev,
+        fields: { ...prev.fields, ...payload.jatakaFields },
+        manualChart: payload.manualChart,
+        autoInput: {
+          date: activeChart.input.date,
+          time: activeChart.input.time.slice(0, 5),
+          tzOffsetHours: String(activeChart.input.tzOffsetHours),
+          lat: activeChart.input.lat.toFixed(4),
+          lon: activeChart.input.lon.toFixed(4),
+          ayanamsa: activeChart.input.ayanamsa === 'tropical' ? 'lahiri' : activeChart.input.ayanamsa,
+        },
+      }));
+      setActiveBoxIndex(null);
+      setEditingCenter(false);
+      setStatusMsg({
+        kind: 'ok',
+        text: or
+          ? 'ଲଗ୍ନ ଚକ୍ରରୁ ଜାତକ ବିବରଣୀ ପୂରଣ ହେଲା — ଆପଣ ଯେକୌଣସି କ୍ଷେତ୍ର ବଦଳାଇ ପାରିବେ।'
+          : 'Filled from active Lagna Chart — every field remains editable.',
+      });
+    } catch (err) {
+      setStatusMsg({
+        kind: 'err',
+        text:
+          err instanceof Error
+            ? err.message
+            : or
+              ? 'ସ୍ୱୟଂଚାଳିତ ପୂରଣ ସମ୍ଭବ ହେଲା ନାହିଁ।'
+              : 'Unable to auto-fill from chart.',
+      });
+    } finally {
+      setAutoFilling(false);
+    }
+  };
+
   const makeFileSlug = () => {
     const raw = (getField('jataka_nama') || state.autoInput.date || 'jataka')
       .trim()
@@ -1170,6 +1253,7 @@ export function JatakaView({
         filter: (el: HTMLElement) =>
           !(el instanceof HTMLElement && el.classList.contains('no-print')),
       };
+      const { toJpeg } = await import('html-to-image');
       try {
         return await toJpeg(node, baseOpts);
       } catch {
@@ -1295,6 +1379,7 @@ export function JatakaView({
         img.onerror = () => reject(new Error('Image load failed'));
       });
 
+      const { jsPDF } = await import('jspdf');
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -1457,6 +1542,28 @@ export function JatakaView({
 
           {/* Save / Saved List / New-Clear-All */}
           <div className="flex flex-wrap items-center gap-1.5">
+            {allowAutoFillFromChart && (
+              <button
+                type="button"
+                disabled={autoFilling || !activeChart}
+                onClick={() => void handleAutoFillFromActiveChart()}
+                title={
+                  !activeChart
+                    ? or
+                      ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ତିଆରି କରନ୍ତୁ'
+                      : 'Generate a Lagna Chart first'
+                    : undefined
+                }
+                className="min-h-[34px] px-2.5 py-1 text-xs font-semibold text-[#9A3412] bg-orange-50 border border-orange-200 hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-md inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+              >
+                {autoFilling ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Compass className="w-3.5 h-3.5" />
+                )}
+                <span>{or ? 'ଚକ୍ରରୁ ପୂରଣ' : 'Fill from Chart'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleSaveJatakaProfile}

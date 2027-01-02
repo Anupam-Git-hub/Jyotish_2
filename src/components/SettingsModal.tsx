@@ -14,6 +14,8 @@ interface SettingsModalProps {
   onChangeNodeMode: (mode: NodeDisplayMode) => void;
   showHouseNumbers: boolean;
   onToggleHouseNumbers: () => void;
+  allowAutoFillFromChart: boolean;
+  onToggleAllowAutoFillFromChart: () => void;
   onResetDefaults: () => void;
 }
 
@@ -28,6 +30,8 @@ export function SettingsModal({
   onChangeNodeMode,
   showHouseNumbers,
   onToggleHouseNumbers,
+  allowAutoFillFromChart,
+  onToggleAllowAutoFillFromChart,
   onResetDefaults,
 }: SettingsModalProps) {
   const t = UI_TEXT[lang];
@@ -223,6 +227,48 @@ export function SettingsModal({
                       : t.nodeTrue}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* 5. Optional One-Click Auto-Fill from Lagna Chart to Patrika & Jataka */}
+          <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900 font-display-odia">
+                {or ? 'ଲଗ୍ନ ଚକ୍ରରୁ ପତ୍ରିକା/ଜାତକ ପୂରଣ' : 'Auto-fill from Lagna Chart'}
+              </p>
+              <p className="text-xs text-slate-500">
+                {or
+                  ? 'ଚାଲୁ କଲେ ପତ୍ରିକା ଓ ଜାତକରେ “ଲଗ୍ନ ଚକ୍ରରୁ ପୂରଣ” ବଟନ୍ ଦେଖାଇବ।'
+                  : 'Shows a one-click fill button inside Janma Patrika and Jataka.'}
+              </p>
+            </div>
+            <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!allowAutoFillFromChart) onToggleAllowAutoFillFromChart();
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                  allowAutoFillFromChart
+                    ? 'bg-white text-[#9A3412] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {or ? 'ଚାଲୁ' : 'On'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (allowAutoFillFromChart) onToggleAllowAutoFillFromChart();
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                  !allowAutoFillFromChart
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {or ? 'ବନ୍ଦ' : 'Off'}
+              </button>
             </div>
           </div>
         </div>

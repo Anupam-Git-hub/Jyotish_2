@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { BODY_LABELS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
@@ -86,10 +87,7 @@ export function StrengthsAndAVView({
           </h1>
         </div>
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
-            <span>{or ? 'ଗଣନା ଚାଲିଛି...' : 'Computing...'}</span>
-          </div>
+          <OrbitLoader size="sm" label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'} />
         )}
       </section>
 

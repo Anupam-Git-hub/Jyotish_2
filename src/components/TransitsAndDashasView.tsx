@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { BODY_LABELS, RASHIS, type Language } from '../shared/i18n.ts';
 import {
@@ -123,7 +124,9 @@ export function TransitsAndDashasView({
           >
             {or ? 'ବର୍ତ୍ତମାନ' : 'Now'}
           </button>
-          {loading && <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />}
+          {loading && (
+            <OrbitLoader size="sm" label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'} />
+          )}
         </div>
       </section>
 

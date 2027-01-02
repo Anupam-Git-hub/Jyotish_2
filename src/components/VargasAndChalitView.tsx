@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import {
   formatDms,
   localizeDigits,
@@ -100,10 +101,7 @@ export function VargasAndChalitView({
             </h1>
           </div>
           {loading && (
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />
-              <span>{or ? 'ଗଣନା ଚାଲିଛି...' : 'Computing...'}</span>
-            </div>
+            <OrbitLoader size="sm" label={or ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'} />
           )}
         </div>
 

@@ -5,10 +5,10 @@ import {
   ChevronDown,
   ChevronRight,
   FileJson,
-  Loader2,
   Printer,
   RefreshCw,
 } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import {
   formatDms,
   localizeDigits,
@@ -748,7 +748,7 @@ export function VimshottariDashaView({
             className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
             {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <OrbitLoader size="xs" />
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
@@ -765,9 +765,12 @@ export function VimshottariDashaView({
         {/* Right Dasha Output Panel */}
         <div className="space-y-5 min-w-0">
           {!chart || !dasha || !moonBody ? (
-            <div className="bg-white border border-slate-200 rounded-md p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
-              {loading && <Loader2 className="w-4 h-4 animate-spin text-[#C2410C]" />}
-              <span>{loading ? t.swissComputing : t.emptyChart}</span>
+            <div className="bg-white border border-slate-200 rounded-md p-10 flex items-center justify-center text-sm text-slate-500">
+              {loading ? (
+                <OrbitLoader size="md" label={t.swissComputing} />
+              ) : (
+                <span>{t.emptyChart}</span>
+              )}
             </div>
           ) : (
             <div className="bg-[#FBF9F5] border border-[#9A3412]/35 rounded-md p-4 sm:p-6 space-y-5">

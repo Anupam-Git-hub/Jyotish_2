@@ -586,7 +586,19 @@ export async function computeMrutyuDosha(
         isFull
           ? 'Perform Pushkara Shanti Puja, Navagraha Homam, and Mahamrityunjaya Mantra Japa (108 or 1,008 times) through a qualified Vedic priest.'
           : 'Include Nakshatra Devata Shanti Sankalpa and Mahamrityunjaya Japa during the 10th/11th/12th day rituals.',
-        'Offer item-specific Dana: Anna-dana (food grains) for Tithi, Til/Copper/Bhu-dana for Vara, and Sesame-metal Dana + Brahmin/needy feeding for Nakshatra.',
+        [
+          varaPushkara
+            ? 'Vara (Sun/Tue/Sat): Til, copper, or Bhu-dana equivalent'
+            : '',
+          tithiPushkara
+            ? 'Bhadra Tithi (2/7/12): Anna-dana (grains), sweets, and cloth'
+            : '',
+          nakshatraPushkaraGroup !== 'none'
+            ? `${NAKSHATRAS[nakshatraIndex].en} Nakshatra: Sesame/metal Dana and Nakshatra Japa`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') || 'Offer sesame, rice, jaggery, and cloth in charity.',
         houseGuidelineEn,
       ],
     });

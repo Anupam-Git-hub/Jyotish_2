@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import { localizeDigits, type ChartResponse } from '../shared/astronomy.ts';
 import { computeSwissChart } from '../shared/swissEngine.ts';
 import { NAKSHATRAS, RASHIS, type Language } from '../shared/i18n.ts';
@@ -231,7 +232,7 @@ export function KundaliMatchingView({ activeChart, lang, useOdiaDigits }: Props)
           disabled={loading}
           className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-md cursor-pointer inline-flex items-center gap-2"
         >
-          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+          {loading && <OrbitLoader size="xs" />}
           <span>{or ? 'ମେଳକ ଗଣନା କରନ୍ତୁ' : 'Compute Match'}</span>
         </button>
       </form>

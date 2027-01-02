@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
   FileJson,
-  Loader2,
   Menu,
   RefreshCw,
   Settings,
 } from 'lucide-react';
+import { OrbitLoader } from './components/OrbitLoader.tsx';
 import {
   formatDms,
   localizeDigits,
@@ -31,25 +31,50 @@ import { PurbaBharatiyaChart } from './components/PurbaBharatiyaChart.tsx';
 import { DataTable } from './components/DataTable.tsx';
 import { NavDrawer, type AppView } from './components/NavDrawer.tsx';
 import { SettingsModal } from './components/SettingsModal.tsx';
-import { PersonPatrikaView } from './components/PersonPatrikaView.tsx';
-import { JatakaView } from './components/JatakaView.tsx';
-import { VimshottariDashaView } from './components/VimshottariDashaView.tsx';
 import { PanjikaDayStrip } from './components/PanjikaDayStrip.tsx';
 import { GandaMulaSection } from './components/GandaMulaSection.tsx';
 import { YogaDetailsSection } from './components/YogaDetailsSection.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
-import { VargasAndChalitView } from './components/VargasAndChalitView.tsx';
-import { StrengthsAndAVView } from './components/StrengthsAndAVView.tsx';
-import { ExtendedPanchangaView } from './components/ExtendedPanchangaView.tsx';
-import { TransitsAndDashasView } from './components/TransitsAndDashasView.tsx';
-import { GuidanceAndRemediesView } from './components/GuidanceAndRemediesView.tsx';
-import { MuhurtaCalendarView } from './components/MuhurtaCalendarView.tsx';
-import { KundaliMatchingView } from './components/KundaliMatchingView.tsx';
 import { TodayHomeView } from './components/TodayHomeView.tsx';
-import { MrutyuDoshaView } from './components/MrutyuDoshaView.tsx';
-import { AshubhaVarshaView } from './components/AshubhaVarshaView.tsx';
 import { PATRIKA_TEXT } from './shared/patrikaI18n.ts';
+
+const PersonPatrikaView = lazy(() =>
+  import('./components/PersonPatrikaView.tsx').then((m) => ({ default: m.PersonPatrikaView }))
+);
+const JatakaView = lazy(() =>
+  import('./components/JatakaView.tsx').then((m) => ({ default: m.JatakaView }))
+);
+const VimshottariDashaView = lazy(() =>
+  import('./components/VimshottariDashaView.tsx').then((m) => ({ default: m.VimshottariDashaView }))
+);
+const VargasAndChalitView = lazy(() =>
+  import('./components/VargasAndChalitView.tsx').then((m) => ({ default: m.VargasAndChalitView }))
+);
+const StrengthsAndAVView = lazy(() =>
+  import('./components/StrengthsAndAVView.tsx').then((m) => ({ default: m.StrengthsAndAVView }))
+);
+const ExtendedPanchangaView = lazy(() =>
+  import('./components/ExtendedPanchangaView.tsx').then((m) => ({ default: m.ExtendedPanchangaView }))
+);
+const TransitsAndDashasView = lazy(() =>
+  import('./components/TransitsAndDashasView.tsx').then((m) => ({ default: m.TransitsAndDashasView }))
+);
+const GuidanceAndRemediesView = lazy(() =>
+  import('./components/GuidanceAndRemediesView.tsx').then((m) => ({ default: m.GuidanceAndRemediesView }))
+);
+const MuhurtaCalendarView = lazy(() =>
+  import('./components/MuhurtaCalendarView.tsx').then((m) => ({ default: m.MuhurtaCalendarView }))
+);
+const KundaliMatchingView = lazy(() =>
+  import('./components/KundaliMatchingView.tsx').then((m) => ({ default: m.KundaliMatchingView }))
+);
+const MrutyuDoshaView = lazy(() =>
+  import('./components/MrutyuDoshaView.tsx').then((m) => ({ default: m.MrutyuDoshaView }))
+);
+const AshubhaVarshaView = lazy(() =>
+  import('./components/AshubhaVarshaView.tsx').then((m) => ({ default: m.AshubhaVarshaView }))
+);
 import { loadPersonProfiles } from './shared/profiles.ts';
 import { computeVargaSign, type VargaId } from './shared/vargasAndConditions.ts';
 import { SIGN_LORDS } from './shared/yogas.ts';
@@ -136,6 +161,9 @@ export default function App() {
   const [showHouseNumbers, setShowHouseNumbers] = useState<boolean>(() =>
     readSavedSetting<boolean>('jyotish_house_numbers', true)
   );
+  const [allowAutoFillFromChart, setAllowAutoFillFromChart] = useState<boolean>(() =>
+    readSavedSetting<boolean>('jyotish_allow_autofill_from_chart', false)
+  );
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [selectedBodyId, setSelectedBodyId] = useState<BodyId | null>(null);
   const [selectedYogaId, setSelectedYogaId] = useState<string | null>(null);
@@ -165,11 +193,15 @@ export default function App() {
       window.localStorage.setItem('jyotish_odia_digits', JSON.stringify(useOdiaDigits));
       window.localStorage.setItem('jyotish_node_mode', JSON.stringify(nodeMode));
       window.localStorage.setItem('jyotish_house_numbers', JSON.stringify(showHouseNumbers));
+      window.localStorage.setItem(
+        'jyotish_allow_autofill_from_chart',
+        JSON.stringify(allowAutoFillFromChart)
+      );
       window.localStorage.setItem('jyotish_defaults_v', DEFAULTS_VERSION);
     } catch {
       // Ignore storage quota errors
     }
-  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers]);
+  }, [lang, useOdiaDigits, nodeMode, showHouseNumbers, allowAutoFillFromChart]);
 
   const [chart, setChart] = useState<ChartResponse | null>(null);
   const [isBusy, setIsBusy] = useState<boolean>(false);
@@ -416,11 +448,14 @@ export default function App() {
         onChangeNodeMode={setNodeMode}
         showHouseNumbers={showHouseNumbers}
         onToggleHouseNumbers={() => setShowHouseNumbers((v) => !v)}
+        allowAutoFillFromChart={allowAutoFillFromChart}
+        onToggleAllowAutoFillFromChart={() => setAllowAutoFillFromChart((v) => !v)}
         onResetDefaults={() => {
           setLang('or');
           setUseOdiaDigits(true);
           setNodeMode('mean');
           setShowHouseNumbers(true);
+          setAllowAutoFillFromChart(false);
         }}
       />
 
@@ -563,7 +598,7 @@ export default function App() {
                 className="px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 sm:gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
               >
                 {activeView === 'workbench' && isBusy ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <OrbitLoader size="xs" />
                 ) : (
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                 )}
@@ -643,6 +678,16 @@ export default function App() {
             onNavigate={navigateToView}
           />
         )}
+        <Suspense
+          fallback={
+            <div className="py-20 flex items-center justify-center">
+              <OrbitLoader
+                size="md"
+                label={lang === 'or' ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'}
+              />
+            </div>
+          }
+        >
         {activeView === 'patrika' && (
           <PersonPatrikaView
             lang={lang}
@@ -655,6 +700,8 @@ export default function App() {
             onToggleHouseNumbers={() => setShowHouseNumbers((v) => !v)}
             onProfilesCountChange={setSavedProfilesCount}
             generateTrigger={patrikaGenerateTrigger}
+            allowAutoFillFromChart={allowAutoFillFromChart}
+            activeChart={chart}
           />
         )}
 
@@ -663,6 +710,8 @@ export default function App() {
             lang={lang}
             useOdiaDigits={useOdiaDigits}
             showHouseNumbers={showHouseNumbers}
+            allowAutoFillFromChart={allowAutoFillFromChart}
+            activeChart={chart}
           />
         )}
 
@@ -761,6 +810,7 @@ export default function App() {
             useOdiaDigits={useOdiaDigits}
           />
         )}
+        </Suspense>
 
         <div className={activeView === 'workbench' ? 'space-y-10 no-print' : 'hidden no-print'}>
         {/* Intro Heading & Interactive Display Controls Toolbar */}
@@ -1066,9 +1116,7 @@ export default function App() {
               disabled={isBusy}
               className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
             >
-              {isBusy ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : null}
+              {isBusy ? <OrbitLoader size="xs" /> : null}
               <span>{isBusy ? t.generatingBtn : t.generateBtn}</span>
             </button>
           </form>
@@ -1132,10 +1180,7 @@ export default function App() {
             ) : (
               <div className="w-full max-w-[620px] aspect-square bg-white border border-slate-200 rounded-md flex flex-col items-center justify-center p-8 text-center text-sm text-slate-500 gap-3">
                 {isBusy ? (
-                  <>
-                    <Loader2 className="w-6 h-6 animate-spin text-[#C2410C]" />
-                    <span>{t.swissComputing}</span>
-                  </>
+                  <OrbitLoader size="lg" label={t.swissComputing} />
                 ) : (
                   <span>{t.emptyChart}</span>
                 )}

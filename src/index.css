@@ -107,6 +107,36 @@ input[type="range"].calibration-slider::-moz-range-thumb {
   }
 }
 
+/* Lightweight GPU-composited solar orbit loader animations */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-spin-fast,
+.orbit-spin-mid,
+.orbit-spin-slow {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  will-change: transform;
+}
+
+.orbit-spin-fast {
+  animation: orbit-spin 2.2s linear infinite;
+}
+
+.orbit-spin-mid {
+  animation: orbit-spin 3.8s linear infinite;
+}
+
+.orbit-spin-slow {
+  animation: orbit-spin 6.4s linear infinite reverse;
+}
+
 @media print {
   @page {
     size: A4 portrait;

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Compass,
   Download,
   Eye,
   FileImage,
@@ -13,8 +14,6 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react';
-import { toJpeg } from 'html-to-image';
-import { jsPDF } from 'jspdf';
 import { SheetExportPreviewModal } from './SheetExportPreviewModal.tsx';
 import {
   dataUrlToBlob,
@@ -25,9 +24,11 @@ import {
 import {
   localizeDigits,
   type AyanamsaId,
+  type ChartResponse,
   type NodeDisplayMode,
 } from '../shared/astronomy.ts';
 import { computeSwissChart } from '../shared/swissEngine.ts';
+import { buildAutoFillFromChart } from '../shared/chartAutoFill.ts';
 import {
   AYANAMSA_OPTIONS,
   RASHIS,
@@ -67,6 +68,8 @@ interface PersonPatrikaViewProps {
   onToggleHouseNumbers: () => void;
   onProfilesCountChange: (count: number) => void;
   generateTrigger?: number;
+  allowAutoFillFromChart?: boolean;
+  activeChart?: ChartResponse | null;
 }
 
 function getTodayIso(): string {
@@ -157,6 +160,8 @@ export function PersonPatrikaView({
   showHouseNumbers,
   onToggleHouseNumbers,
   onProfilesCountChange,
+  allowAutoFillFromChart = false,
+  activeChart = null,
 }: PersonPatrikaViewProps) {
   const L = lang === 'or' ? PATRIKA_LABELS_OR : PATRIKA_LABELS_EN;
   const d = (val: string | number) => localizeDigits(val, useOdiaDigits);
@@ -168,6 +173,7 @@ export function PersonPatrikaView({
   const [activeBoxIndex, setActiveBoxIndex] = useState<number | null>(null);
   const [editingCenter, setEditingCenter] = useState<boolean>(false);
   const [computingChart, setComputingChart] = useState<boolean>(false);
+  const [autoFilling, setAutoFilling] = useState<boolean>(false);
   const [exportState, setExportState] = useState<'idle' | 'jpg' | 'pdf' | 'share'>('idle');
   const [exportColorMode, setExportColorMode] = useState<'color' | 'bw'>('color');
   const [sheetCompact, setSheetCompact] = useState<boolean>(false);
@@ -512,6 +518,50 @@ export function PersonPatrikaView({
     }
   };
 
+  const handleAutoFillFromActiveChart = async () => {
+    if (!activeChart) {
+      setStatusMsg({
+        kind: 'err',
+        text:
+          lang === 'or'
+            ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ଟ୍ୟାବ୍‌ରେ ଚକ୍ର ତିଆରି କରନ୍ତୁ।'
+            : 'Please generate a Lagna Chart first.',
+      });
+      return;
+    }
+    setAutoFilling(true);
+    setStatusMsg(null);
+    try {
+      const payload = await buildAutoFillFromChart(activeChart, lang, useOdiaDigits);
+      setProfile((prev) => ({
+        ...prev,
+        ...payload.patrikaFields,
+        manualChart: payload.manualChart,
+      }));
+      setActiveBoxIndex(null);
+      setEditingCenter(false);
+      setStatusMsg({
+        kind: 'ok',
+        text:
+          lang === 'or'
+            ? 'ଲଗ୍ନ ଚକ୍ରରୁ ପତ୍ରିକା ବିବରଣୀ ପୂରଣ ହେଲା — ଆପଣ ଯେକୌଣସି କ୍ଷେତ୍ର ବଦଳାଇ ପାରିବେ।'
+            : 'Filled from active Lagna Chart — every field remains editable.',
+      });
+    } catch (err) {
+      setStatusMsg({
+        kind: 'err',
+        text:
+          err instanceof Error
+            ? err.message
+            : lang === 'or'
+              ? 'ସ୍ୱୟଂଚାଳିତ ପୂରଣ ସମ୍ଭବ ହେଲା ନାହିଁ।'
+              : 'Unable to auto-fill from chart.',
+      });
+    } finally {
+      setAutoFilling(false);
+    }
+  };
+
   const makeFileSlug = () => {
     const raw = (profile.auspiciousName || profile.date || 'patrika')
       .trim()
@@ -555,6 +605,7 @@ export function PersonPatrikaView({
       filter: (el: HTMLElement) =>
         !(el instanceof HTMLElement && el.classList.contains('no-print')),
     };
+    const { toJpeg } = await import('html-to-image');
     try {
       return await toJpeg(node, baseOpts);
     } catch {
@@ -622,6 +673,7 @@ export function PersonPatrikaView({
         img.onerror = () => reject(new Error('Image load failed'));
       });
 
+      const { jsPDF } = await import('jspdf');
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -868,6 +920,28 @@ export function PersonPatrikaView({
                 {L.formManualHeading}
               </h2>
               <div className="flex flex-wrap items-center gap-1.5">
+                {allowAutoFillFromChart && (
+                  <button
+                    type="button"
+                    disabled={autoFilling || !activeChart}
+                    onClick={() => void handleAutoFillFromActiveChart()}
+                    title={
+                      !activeChart
+                        ? lang === 'or'
+                          ? 'ପ୍ରଥମେ ଲଗ୍ନ ଚକ୍ର ତିଆରି କରନ୍ତୁ'
+                          : 'Generate a Lagna Chart first'
+                        : undefined
+                    }
+                    className="px-2.5 py-1 text-xs font-semibold text-[#9A3412] bg-orange-50 border border-orange-200 hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed rounded cursor-pointer inline-flex items-center gap-1"
+                  >
+                    {autoFilling ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Compass className="w-3.5 h-3.5" />
+                    )}
+                    <span>{lang === 'or' ? 'ଚକ୍ରରୁ ପୂରଣ' : 'Fill from Chart'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleNew}

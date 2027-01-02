@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Sunrise, Sunset } from 'lucide-react';
+import { Sunrise, Sunset } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import { localizeDigits, type AyanamsaId } from '../shared/astronomy.ts';
 import { computeDailyPanjika, type DailyPanjika } from '../shared/panjika.ts';
 import { AYANAMSA_OPTIONS, NAKSHATRAS, type Language } from '../shared/i18n.ts';
@@ -156,7 +157,9 @@ export function PanjikaDayStrip({
               </span>
             </>
           )}
-          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C2410C]" />}
+          {loading && (
+            <OrbitLoader size="xs" label={lang === 'or' ? 'ଲୋଡ୍ ହେଉଛି...' : 'Loading...'} />
+          )}
         </div>
       </div>
 

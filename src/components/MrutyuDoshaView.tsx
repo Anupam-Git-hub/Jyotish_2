@@ -6,13 +6,13 @@ import {
   Clock,
   Copy,
   Flame,
-  Loader2,
   MapPin,
   Printer,
   ShieldAlert,
   Sun,
   XCircle,
 } from 'lucide-react';
+import { OrbitLoader } from './OrbitLoader.tsx';
 import {
   formatDms,
   localizeDigits,
@@ -526,7 +526,7 @@ export function MrutyuDoshaView({ chart, lang, useOdiaDigits }: Props) {
             className="px-5 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
           >
             {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <OrbitLoader size="xs" />
             ) : (
               <ShieldAlert className="w-4 h-4" />
             )}
